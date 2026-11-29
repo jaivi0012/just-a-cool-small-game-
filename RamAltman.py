@@ -223,6 +223,8 @@ class ramAltman:
                 self.punched = False
                 self.punchCounter = 0
 
+    def healthChange(self, newHealth):
+        self.health = newHealth
 
     def update(self):
         self.orcRect = pygame.Rect(self.ox, self.oy, self.width, self.height)

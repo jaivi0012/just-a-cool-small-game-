@@ -32,8 +32,8 @@ class background:
         self.closed2 = pygame.image.load('backgroundImg/closed2.png').convert()
         self.closed3 = pygame.image.load('backgroundImg/closed3.png').convert()
         self.factoryDestroyed = pygame.image.load('backgroundImg/factoryDestroyed.png').convert()
-        self.reactor1 = pygame.image.load('backgroundImg/reactor1.png')
-
+        self.reactor1 = pygame.image.load('backgroundImg/reactor1.png').convert()
+        self.factory = pygame.image.load('backgroundImg/Factory.png').convert()
     def draw(self, screen, currentBackgroundReq):
         currentBack = None
         if currentBackgroundReq == 'back1':
@@ -98,6 +98,8 @@ class background:
             currentBack = self.closed2
         if currentBackgroundReq == 'Closed3':
             currentBack = self.closed3
+        if currentBackgroundReq == 'Factory':
+            currentBack = self.factory
         if currentBackgroundReq == 'Reactor1':
             currentBack = self.reactor1
 

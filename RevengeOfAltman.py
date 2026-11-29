@@ -24,6 +24,7 @@ move = False
 ramThiefSpawn = False
 ramThiefHasSpawned = False
 RamThief = RamAltman.ramAltman(20, 400, move, 65, 175)
+RamThief.healthChange(20)
 backgroundDraw = None
 player = playerLogic.Player(0, 500)  
 ram_Shower = ramShower.RamShower(800, 600, obj_amount=30, size=(50, 60)) 
@@ -35,6 +36,8 @@ messageIndex = 0
 RamAttack = False
 AltmanAttack = False
 AltmanHasSpawned = False
+AltmanSpawn = False
+consent = False
 rainSound = True
 Running = True
 stabby = False
@@ -47,9 +50,9 @@ ramRain = False
 lungeCounter = 0
 change = False
 dialogue = True
-orbital = True
+orbital = False
 downwardLunge = True
-stab = True
+stab = False
 stabbyCounter = 0
 movement = True
 bgChange = True
@@ -81,12 +84,65 @@ message2 = [
     'Righttt....????'
 ]
 
+message3 = [
+    'RamAltman :- you are making a big mistake',
+    'RamAltman :- return now at once',
+    'RamAltman :- these ai bots',
+    'RamAltman :- will bring good things',
+    'RamAltman :- all they need is a lil ram',
+    'RamAltman :- so return at once',
+    'RamAltman :- also u will not find',
+    'RamAltman :- any usable ram here',
+    'RamAltman :- its modified ram',
+    'RamAltman :- it cant be eaten',
+    'RamAltman :- i cant defeat u for now',
+    'RamAltman :- neither will i stop you',
+    'RamAltman :- but my bots will',
+    'its the system talking',
+    'this guy talks to much',
+    'im tired of his yappin',
+    'just strike him outta the sky'
+]
+
+message4 = [
+    'thank god he is gone ',
+    'he was so annoying',
+    'and what is this front door',
+    'how does one even enter it',
+    'dont worry ill help u',
+    'ill givie u a teleportation spell',
+    'just teleport in',
+    'u will mess it up ill use it for u ',
+    'just give consent',
+    'by jumping as high as u can '
+]
+
+consentMsg = [
+    'Thanks for the consenting ',
+    'ill begin now'
+]
+
+spell = [
+    'SDEFEW CAT AFSG CASEOH ASDVS',
+    'DFAS PASA ASDCX WOOF AEFSVSD',
+    'FORBIDDEN TECHNIQUE',
+    'PHASE BREAK'
+]
+
+message5 = [
+    'hope u dont feel too dizzy',
+    'also ist this quite big inside space',
+    'for such a small building',
+    'well nvm lets just destroy it',
+    'and just move on'
+]
+
 currentMessage = message1[messageIndex]
 
 while Running:
     events = None
     for event in pygame.event.get():
-        print(event)
+       # print(event)
         if event.type == pygame.QUIT:
             Running = False
         if event.type == pygame.KEYDOWN:
@@ -104,6 +160,31 @@ while Running:
                     dialogue = False
                     movement = True
                     currentSection = 'Message3'
+                if currentSection == 'Message3' and messageIndex > 16:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    currentSection = 'Message4'
+                if currentSection == 'Message4' and messageIndex > 9:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    currentSection = 'Consent'
+                if currentSection == 'Consent' and messageIndex > 1:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    currentSection = 'Spell'
+                if currentSection == 'Spell' and messageIndex > 3:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    currentSection = 'Message5'
+                if currentSection == 'Message5' and messageIndex > 4:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    currentSection = 'Message6'
             if movement == True:                  
                 if event.key == pygame.K_SPACE:
                     player.jump()  
@@ -124,6 +205,16 @@ while Running:
         currentMessage = message1[messageIndex]  
     if dialogue == True and currentSection == 'Message2':
         currentMessage = message2[messageIndex]
+    if dialogue == True and currentSection == 'Message3':
+        currentMessage = message3[messageIndex]
+    if dialogue == True and currentSection == 'Message4':
+        currentMessage = message4[messageIndex]
+    if dialogue == True and currentSection == 'Spell':
+        currentMessage = spell[messageIndex]
+    if dialogue == True and currentSection == 'Message5':
+        currentMessage = message5[messageIndex]
+    if dialogue == True and currentSection == 'Consent':
+        currentMessage = consentMsg[messageIndex]
     if stabby == True:
         stabbyCounter += 1  
         if stabbyCounter > 25:
@@ -149,6 +240,8 @@ while Running:
             backgroundState = 'Mountain1'
             portalAppear = False
             dialogue = True
+        
+    print(player.x, player.y)
 
     if backgroundState == 'Mountain1':
         if player.x < 22:
@@ -170,11 +263,20 @@ while Running:
             backgroundState = 'Bottom1'
         if player.x > 750:
             player.x = 0
-            backgroundState = 'Bottom3'
-    if backgroundState == 'Bottom3':
+            backgroundState = 'Factory'
+    if backgroundState == 'Factory':
+        if currentSection == 'Message3' and ramThiefHasSpawned == False:
+            ramThiefHasSpawned = True
+            dialogue = True
         if player.x < 0:
             player.x = 750
             backgroundState = 'Bottom2'
+        if player.x > 750:
+            player.x = 750
+    if backgroundState == 'Bottom3':
+        if player.x < 0:
+            player.x = 750
+            backgroundState = 'Factory'
         if player.x > 750:
             player.x = 0
             backgroundState = 'Bottom4'
@@ -231,7 +333,8 @@ while Running:
     
     if portalAppear == True:
         pygame.draw.rect(screen, (0, 255, 0), portalRect, 2)
-    
+    if ramThiefSpawn == True
+
     bg.collision(backgroundState, player)
     player.playerDisplay(screen)
     Weapons.draw(screen, player)
