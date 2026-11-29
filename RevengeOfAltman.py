@@ -12,18 +12,20 @@ import rain
 import ramShower
 import RamAltman
 import AiEnemy
+import phaseBreak
 
 pygame.init()
 pygame.mixer.init(frequency=22050, size=-16, channels=2, buffer=512)
 pygame.mixer.set_num_channels(100000)
 screen = pygame.display.set_mode((800, 600))
 rain_sound = pygame.mixer.Sound("Sounds/rain.ogg")
+tp = phaseBreak.teleport(400, 250)
 clock = pygame.time.Clock()
 bg = backgroundLoader.background()
 move = False
 ramThiefSpawn = False
 ramThiefHasSpawned = False
-RamThief = RamAltman.ramAltman(20, 400, move, 65, 175)
+RamThief = RamAltman.ramAltman(650, 50, move, 65, 175)
 RamThief.healthChange(20)
 backgroundDraw = None
 player = playerLogic.Player(0, 500)  
@@ -52,15 +54,18 @@ change = False
 dialogue = True
 orbital = False
 downwardLunge = True
+teleport = False
 stab = False
 stabbyCounter = 0
 movement = True
 bgChange = True
+tpCounter = 0
 aiRestriction = False
 backgroundState = 'Mountain10'
 gameFont = pygame.font.Font(None, 36)
 currentSection = 'Message1'
 text = None
+hasTeleported = False
 maceCounter = 0
 dialogueBox = pygame.image.load('dialogueBox.png').convert_alpha()
 castleMusic = False
@@ -101,7 +106,7 @@ message3 = [
     'its the system talking',
     'this guy talks to much',
     'im tired of his yappin',
-    'just strike him outta the sky'
+    'just stab him outta the sky (go near press W)'
 ]
 
 message4 = [
@@ -233,7 +238,11 @@ while Running:
     text = gameFont.render(f"Health: {player.health}", True, (255, 255, 255))
 
     backgroundDraw = bg.draw(screen, backgroundState)
-
+    if currentSection == 'Spell' and dialogue == False:
+        dialogue = True
+    if currentSection == 'Message5' and hasTeleported == False:
+        teleport = True
+        hasTeleported = True
     if portalAppear == True:
         if player.playerRect.colliderect(portalRect):
             player.x == 550
@@ -242,6 +251,18 @@ while Running:
             dialogue = True
         
     print(player.x, player.y)
+
+    if backgroundState == 'Factory' and ramThiefHasSpawned == False:
+        ramThiefHasSpawned = True
+        ramThiefSpawn = True
+        orc_List.append(RamThief)
+        stab = True
+    if RamThief.health <= 0:
+        ramThiefSpawn = False
+    if currentSection == 'Consent' and player.y < 200:
+        consent = True
+    if consent == True and player.y >= 495 and currentSection == 'Consent':
+        dialogue = True
 
     if backgroundState == 'Mountain1':
         if player.x < 22:
@@ -266,7 +287,6 @@ while Running:
             backgroundState = 'Factory'
     if backgroundState == 'Factory':
         if currentSection == 'Message3' and ramThiefHasSpawned == False:
-            ramThiefHasSpawned = True
             dialogue = True
         if player.x < 0:
             player.x = 750
@@ -275,8 +295,9 @@ while Running:
             player.x = 750
     if backgroundState == 'Bottom3':
         if player.x < 0:
-            player.x = 750
-            backgroundState = 'Factory'
+            player.x = 0
+        #    player.x = 750
+        #    backgroundState = 'Factory'
         if player.x > 750:
             player.x = 0
             backgroundState = 'Bottom4'
@@ -286,6 +307,9 @@ while Running:
             backgroundState = 'Bottom3'
         if player.x > 750:
             player.x = 750
+
+    if backgroundState == 'Bottom3' and player.y > 495 and currentSection == 'Message5':
+        dialogue = True
 
     if movement == True:
         player.move(key, backgroundState)
@@ -330,10 +354,30 @@ while Running:
         bgChange = False
     if Weapons.orbitalStarted == False and ramThiefSpawn == False:
         bgChange = True
-    
+    if currentSection == 'Message4' and ramThiefSpawn == False and dialogue == False:
+        dialogue = True
     if portalAppear == True:
         pygame.draw.rect(screen, (0, 255, 0), portalRect, 2)
-    if ramThiefSpawn == True
+    if ramThiefSpawn == True:
+        RamThief.update()
+        RamThief.draw(screen, gameFont)
+    if teleport == True:
+        dt = clock.tick(60) / 1000.0
+        tp.update()
+        tp.liftplayer(player)
+        tp.animation(screen, dt)
+        tp.fade_out(screen, dt)
+
+    if tp.fading_out and teleport == True:
+        backgroundState = 'Bottom3'
+
+    if tp.animation_done and teleport == True:
+        tpCounter += 1
+        print(tpCounter)
+
+    if tpCounter >= 150:
+        tpCounter = 0 
+        teleport = False
 
     bg.collision(backgroundState, player)
     player.playerDisplay(screen)
