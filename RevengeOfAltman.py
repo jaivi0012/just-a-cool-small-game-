@@ -22,6 +22,12 @@ rain_sound = pygame.mixer.Sound("Sounds/rain.ogg")
 tp = phaseBreak.teleport(400, 250)
 clock = pygame.time.Clock()
 bg = backgroundLoader.background()
+
+guardianAi = AiEnemy.AiEnemy(400, 400, 240, 300, 20000, 3)
+
+guardAiSpawn = False
+guardAihasSpawned = False
+
 move = False
 ramThiefSpawn = False
 ramThiefHasSpawned = False
@@ -71,6 +77,27 @@ dialogueBox = pygame.image.load('dialogueBox.png').convert_alpha()
 castleMusic = False
 allDead = False
 portalAppear = False
+
+aiHeight = 200
+aiWidth = 140
+aiY = 460
+
+aiConfigs = [
+    (50, 2.5),  (500, 2.7), (30, 2.2),  (300, 3.5), (400, 1.5),
+    (100, 2.4), (507, 2.3), (150, 1.1), (600, 2.1), (700, 2.9),
+    (750, 1.9), (244, 3.5), (124, 3.4), (470, 3.1), (290, 2.0),
+    (550, 1.8), (215, 1.6), (703, 2.4), (740, 1.4), (660, 4.0),
+]
+
+allAi = []
+aiSpawns = []
+aiWaves = 0
+AiSpawnAll = False
+waves = False
+newSpawn = True
+for x, speed in aiConfigs:
+    allAi.append(AiEnemy.AiEnemy(x, aiY, aiWidth, aiHeight, 400, speed))
+    aiSpawns.append(False)
 
 message1 = [
     'The Data centre has been destroyed',
@@ -142,6 +169,69 @@ message5 = [
     'and just move on'
 ]
 
+message6 = [
+    'that was a easy opponent',
+    'well lets get to destroying this place',
+    'there seems to be 3 reactors in here',
+    'they all seem to be interconencted',
+    'lets destroy each one in order',
+    'when they are all destroyed ',
+    'this place should selfdestruct',
+    'ignoring the fact the celin will be filled',
+    'with alotta holes',
+    'well lets enter reactor1',
+    '(go to reactor1 door and press G)'
+]
+
+message7 = [
+    'that wasnt so bad ',
+    'lets be quick and quickly destroy this place',
+    'go out of this room imma barricade it ',
+    'To Be Continued ..'
+
+]
+
+'''
+message8 = [
+    'now enter reactor2 '
+]
+
+message9 = [
+    'ok its getting difficult',
+    'u should be able to handle the next one ',
+    'now move out imma block this off aswell'
+]
+
+message10 = [
+    'let me heal you up',
+    'u should be able to destroy reactor3 now',
+    'now go and destroy reactor3'
+]
+
+message11 = [
+    'good work ',
+    'now lets exit quickly '
+]
+'''
+
+reactorStatus = 0
+doorEnter = 1
+doors = 'Bottom4'
+
+doorDisabled1 = False
+doorDisabled2 = True
+doorDisabled3 = True
+healthhasbeenset = False
+
+rectX = 104
+rectY = 380
+rectH = 200
+rectW = 150
+
+reactorRect1 = pygame.Rect(rectX, rectY, rectW, rectH)
+reactorRect2 = pygame.Rect(rectX + 304, rectY, rectW, rectH)
+reactorRect3 = pygame.Rect(rectX + 528, rectY, rectW, rectH)
+
 currentMessage = message1[messageIndex]
 
 while Running:
@@ -190,6 +280,38 @@ while Running:
                     dialogue = False
                     movement = True
                     currentSection = 'Message6'
+                if currentSection == 'Message6' and messageIndex > 10:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    currentSection = 'Message7'
+                if currentSection == 'Message7' and messageIndex > 3:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    currentSection = 'Message8'
+                    Running = False
+                if currentSection == 'Message8' and messageIndex > 0:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    currentSection = 'Message9'
+                    Running = False
+                if currentSection == 'Message9' and messageIndex > 2:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    currentSection = 'Message10'
+                if currentSection == 'Message10' and messageIndex > 2:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    currentSection = 'Message11'
+                if currentSection == 'Message11' and messageIndex > 1:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    currentSection = 'Message12'
             if movement == True:                  
                 if event.key == pygame.K_SPACE:
                     player.jump()  
@@ -205,7 +327,54 @@ while Running:
                 if event.key == pygame.K_e and downwardLunge == True and player.y < 500:
                     Weapons.downwardLunge(player)
                     downwardLunge = False
-    screen.fill((0, 0, 0))    
+                if event.key == pygame.K_g:
+                    if guardAihasSpawned == True and guardAiSpawn == False:
+                        if doorDisabled1 == False:
+                            if player.playerRect.colliderect(reactorRect1):
+                                backgroundState = 'Reactor1'
+                                doorDisabled1 = True
+                                player.x = 0
+                                waves = True
+                        if doorDisabled2 == False:
+                            if player.playerRect.colliderect(reactorRect2):
+                                backgroundState = 'Reactor2'
+                                doorDisabled2 = True
+                                player.x = 0
+                                waves = True
+                        if doorDisabled3 == False:
+                            if player.playerRect.colliderect(reactorRect3):
+                                backgroundState = 'Reactor3'
+                                doorDisabled3 = True
+                                player.x = 0
+                                waves = True
+    screen.fill((0, 0, 0)) 
+
+    if reactorStatus == 0:
+        doors = 'Bottom4'
+    if reactorStatus == 1:
+        doors = 'Closed1'
+        doorDisabled1 = True
+    if reactorStatus == 2:
+        doors = 'Closed2'
+        doorDisabled2 = True
+    if reactorStatus == 3:
+        doors = 'Closed3'
+        doorDisabled3 = True
+
+    if doorEnter == 1:
+        doorDisabled1 = False
+        doorDisabled2 = True
+        doorDisabled3 = True
+    if doorEnter == 2:
+        doorDisabled1 = True
+        doorDisabled2 = False
+        doorDisabled3 = True
+
+    if doorEnter == 3:
+        doorDisabled1 = True
+        doorDisabled2 = True
+        doorDisabled3 = False
+
     if dialogue == True and currentSection == 'Message1':
         currentMessage = message1[messageIndex]  
     if dialogue == True and currentSection == 'Message2':
@@ -220,6 +389,18 @@ while Running:
         currentMessage = message5[messageIndex]
     if dialogue == True and currentSection == 'Consent':
         currentMessage = consentMsg[messageIndex]
+    if dialogue == True and currentSection == 'Message6':
+        currentMessage = message6[messageIndex]
+    if dialogue == True and currentSection == 'Message7':
+        currentMessage = message7[messageIndex]
+#    if dialogue == True and currentSection == 'Message8':
+#        currentMessage = message8[messageIndex]
+#    if dialogue == True and currentSection == 'Message9':
+#        currentMessage = message9[messageIndex]
+#    if dialogue == True and currentSection == 'Message10':
+#        currentMessage = message10[messageIndex]
+#    if dialogue == True and currentSection == "Message11":
+#        currentMessage = message11[messageIndex]
     if stabby == True:
         stabbyCounter += 1  
         if stabbyCounter > 25:
@@ -237,6 +418,17 @@ while Running:
     key = pygame.key.get_pressed()
     text = gameFont.render(f"Health: {player.health}", True, (255, 255, 255))
 
+    if waves == True:
+        if allDead == True:
+            if aiWaves < 10:
+                AiSpawnAll = True
+                aiWaves += 1
+            else:
+                waves = False
+                aiWaves = 0
+                dialogue = True
+
+
     backgroundDraw = bg.draw(screen, backgroundState)
     if currentSection == 'Spell' and dialogue == False:
         dialogue = True
@@ -245,7 +437,6 @@ while Running:
         hasTeleported = True
     if portalAppear == True:
         if player.playerRect.colliderect(portalRect):
-            player.x == 550
             backgroundState = 'Mountain1'
             portalAppear = False
             dialogue = True
@@ -257,13 +448,16 @@ while Running:
         ramThiefSpawn = True
         orc_List.append(RamThief)
         stab = True
+        orbital = True
     if RamThief.health <= 0:
         ramThiefSpawn = False
+       # orc_List.remove(RamThief)
     if currentSection == 'Consent' and player.y < 200:
         consent = True
     if consent == True and player.y >= 495 and currentSection == 'Consent':
         dialogue = True
-
+    if currentSection == 'Message6' and dialogue == False and backgroundState == doors and guardAiSpawn == False and guardAihasSpawned == True:
+        dialogue = True
     if backgroundState == 'Mountain1':
         if player.x < 22:
             player.x = 22
@@ -300,16 +494,20 @@ while Running:
         #    backgroundState = 'Factory'
         if player.x > 750:
             player.x = 0
-            backgroundState = 'Bottom4'
-    if backgroundState == 'Bottom4':
+            backgroundState = doors
+    if backgroundState == doors:
         if player.x < 0:
-            player.x = 750
-            backgroundState = 'Bottom3'
+            if guardAiSpawn == False:
+                player.x = 750
+                backgroundState = 'Bottom3'
+            if guardAiSpawn == True:
+                player.x = 0
         if player.x > 750:
             player.x = 750
-
+    print(currentSection)
     if backgroundState == 'Bottom3' and player.y > 495 and currentSection == 'Message5':
         dialogue = True
+
 
     if movement == True:
         player.move(key, backgroundState)
@@ -318,7 +516,11 @@ while Running:
     if player.health <= 0:
         Dead = True
     if Dead == True:
-        pass
+        for i, ai in enumerate(allAi):
+            ai.reset()
+            aiSpawns[i] = False
+            if ai in orc_List:
+                orc_List.remove(ai)
     Weapons.update(player, orc_List)
     if dialogue == True:
             movement = False
@@ -342,6 +544,16 @@ while Running:
         lungeCounter = 0
         attack = False
 
+    if currentSection == 'Message7':
+        doorEnter = 1
+    if currentSection == 'Message9':
+        doorEnter = 2
+    if currentSection == 'Message11':
+        doorEnter = 3
+        if healthhasbeenset == False:
+            player.health = 3000
+            healthhasbeenset = True
+
     player.playerUpdate()
     if movement == True:
         if orbital == True:
@@ -361,6 +573,40 @@ while Running:
     if ramThiefSpawn == True:
         RamThief.update()
         RamThief.draw(screen, gameFont)
+    if guardAiSpawn == True:
+        guardianAi.update()
+        guardianAi.restriction(True)
+        guardianAi.smartMove(player, True)
+        guardianAi.attack(player, True)
+        guardianAi.Draw(screen)
+    if AiSpawnAll:
+        for i in range(len(allAi)):
+            aiSpawns[i] = True
+        AiSpawnAll = False
+
+    allDead = not any(aiSpawns)
+
+    for i, ai in enumerate(allAi):
+        if aiSpawns[i]:
+            if ai.health <= 0:
+                aiSpawns[i] = False
+                ai.reset()
+                if ai in orc_List:
+                    orc_List.remove(ai)
+            else:
+                ai.approach(player, hostility)
+                ai.attack(player, hostility)
+                ai.update()
+                ai.Draw(screen)
+                if ai not in orc_List:
+                    orc_List.append(ai)
+
+    if guardAihasSpawned == False and backgroundState == doors:
+        guardAiSpawn = True
+        guardAihasSpawned = True
+        orc_List.append(guardianAi)
+    if guardianAi.health <= 0 and guardAiSpawn == True:
+        guardAiSpawn = False
     if teleport == True:
         dt = clock.tick(60) / 1000.0
         tp.update()
@@ -382,8 +628,11 @@ while Running:
     bg.collision(backgroundState, player)
     player.playerDisplay(screen)
     Weapons.draw(screen, player)
-    
 
+   # if backgroundState == doors:
+    #    pygame.draw.rect(screen, (0, 255, 0), reactorRect1, 2)
+     #   pygame.draw.rect(screen, (0, 255, 0), reactorRect2, 2)
+      #  pygame.draw.rect(screen, (0, 255, 0), reactorRect3, 2)
     if dialogue == True:
             screen.blit(dialogueBox, (50, 510))
             textSurface = gameFont.render(currentMessage, True, (255, 255, 255))

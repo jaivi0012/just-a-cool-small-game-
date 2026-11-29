@@ -35,7 +35,7 @@ downwardLunge = True
 stab = True
 stabbyCounter = 0
 movement = True
-backgroundState = 'Mountain10'
+backgroundState = 'Bottom4'
 gameFont = pygame.font.Font(None, 36)
 currentSection = 'Castle1'
 text = None
@@ -142,4 +142,4 @@ while Running:
         Running = False
     screen.blit(text, (20, 20))
     pygame.display.flip()  
-    clock.tick(60)
+    clock.tick(5)

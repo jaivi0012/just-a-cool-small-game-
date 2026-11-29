@@ -55,7 +55,35 @@ class AiEnemy:
                     if self.AttackCounter > 60:
                         self.hasAttacked = False
                         self.AttackCounter = 0
+    def smartMove(self, player, hostility):
+    
+        if hostility == True:
+            accel = self.speed * (1 - self.friction)
+            playerCentre = player.x + 35
+            bossCentre = self.ox + self.width / 2
+            distance = playerCentre - bossCentre
 
+            playerInAir = player.y < 480
+            playerAbove = playerInAir and abs(distance) < 140
+
+            if playerAbove:
+                direction = -1 if distance > 0 else 1
+
+                if self.ox <= 10 and direction == -1:
+                    direction = 1
+                if self.ox >= 800 - self.width - 10 and direction == 1:
+                    direction = -1
+                self.orcVelocityX += direction * accel * 2
+            else:
+                boost = 1
+                if abs(distance) < 250 and playerInAir == False:
+                    boost = 1.5
+                if distance < -10:
+                    self.orcVelocityX -= accel * boost
+                if distance > 10:
+                    self.orcVelocityX += accel * boost
+            self.orcVelocityX *= self.friction
+            self.ox += self.orcVelocityX
     def restriction(self, restriction):
         if restriction == True:
             if self.ox > 730:
