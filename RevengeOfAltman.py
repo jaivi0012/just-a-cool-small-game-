@@ -107,7 +107,7 @@ message1 = [
 ]
 
 message2 = [
-    'That portl led u bac down the mountain',
+    'That portal led u back down the mountain',
     'u should go back',
     'but there is no one to give u directions',
     'lets just move right',
@@ -187,11 +187,11 @@ message7 = [
     'that wasnt so bad ',
     'lets be quick and quickly destroy this place',
     'go out of this room imma barricade it ',
-    'To Be Continued ..'
+    'leavequick'
 
 ]
 
-'''
+
 message8 = [
     'now enter reactor2 '
 ]
@@ -212,7 +212,13 @@ message11 = [
     'good work ',
     'now lets exit quickly '
 ]
-'''
+
+message12 = [
+    'damn we desroyed this place preety good',
+    'now lets end ram altman',
+    'keep marching right'
+]
+
 
 reactorStatus = 0
 doorEnter = 1
@@ -290,13 +296,11 @@ while Running:
                     dialogue = False
                     movement = True
                     currentSection = 'Message8'
-                    Running = False
                 if currentSection == 'Message8' and messageIndex > 0:
                     messageIndex = 0
                     dialogue = False
                     movement = True
                     currentSection = 'Message9'
-                    Running = False
                 if currentSection == 'Message9' and messageIndex > 2:
                     messageIndex = 0
                     dialogue = False
@@ -312,6 +316,11 @@ while Running:
                     dialogue = False
                     movement = True
                     currentSection = 'Message12'
+                if currentSection == 'Message12' and messageIndex > 2:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    Running = False
             if movement == True:                  
                 if event.key == pygame.K_SPACE:
                     player.jump()  
@@ -348,6 +357,57 @@ while Running:
                                 player.x = 0
                                 waves = True
     screen.fill((0, 0, 0)) 
+
+    if currentSection == 'message12' and backgroundState == 'Bottom3':
+        if player.x < 0:
+            backgroundState = 'FactoryDestroyed'
+            player.x = 750
+
+    if currentSection == 'Message8' and backgroundState == 'Reactor1':
+        if player.x < 0:
+            player.x = 750
+            reactorStatus = 1
+            if reactorStatus == 1:
+                doors = 'Closed1'
+                doorDisabled1 = True
+            backgroundState = doors
+            dialogue = True
+    if currentSection != 'Message8' and backgroundState == 'Reactor1':
+        if player.x < 0:
+            player.x = 0
+
+    if currentSection == 'Message10' and backgroundState == 'Reactor2':
+        if player.x < 0:
+            player.x = 750
+            reactorStatus = 2
+            if reactorStatus == 2:
+                doors = 'Closed2'
+                doorDisabled2 = True
+            backgroundState = doors
+            dialogue = True
+        if player.x > 750:
+            player.x = 750
+    if currentSection != 'Message10' and backgroundState == 'Reactor2':
+        if player.x < 0:
+            player.x = 0   
+        if player.x > 750:
+            player.x = 750
+    if currentSection == 'Message12' and backgroundState == 'Reactor3':
+        if player.x < 0:
+            player.x = 750
+            reactorStatus = 3
+            if reactorStatus == 3:
+                doors = 'Closed3'
+                doorDisabled3 = True
+            backgroundState = doors
+        if player.x > 750:
+            player.x = 750
+    if currentSection != 'Message12' and backgroundState == 'Reactor3':
+        if player.x < 0:
+            player.x = 0
+        if player.x > 750:
+            player.x = 750   
+
 
     if reactorStatus == 0:
         doors = 'Bottom4'
@@ -393,14 +453,16 @@ while Running:
         currentMessage = message6[messageIndex]
     if dialogue == True and currentSection == 'Message7':
         currentMessage = message7[messageIndex]
-#    if dialogue == True and currentSection == 'Message8':
-#        currentMessage = message8[messageIndex]
-#    if dialogue == True and currentSection == 'Message9':
-#        currentMessage = message9[messageIndex]
-#    if dialogue == True and currentSection == 'Message10':
-#        currentMessage = message10[messageIndex]
-#    if dialogue == True and currentSection == "Message11":
-#        currentMessage = message11[messageIndex]
+    if dialogue == True and currentSection == 'Message8':
+        currentMessage = message8[messageIndex]
+    if dialogue == True and currentSection == 'Message9':
+        currentMessage = message9[messageIndex]
+    if dialogue == True and currentSection == 'Message10':
+        currentMessage = message10[messageIndex]
+    if dialogue == True and currentSection == "Message11":
+        currentMessage = message11[messageIndex]
+    if dialogue == True and currentSection == "Message12":
+        currentMessage = message12[messageIndex]
     if stabby == True:
         stabbyCounter += 1  
         if stabbyCounter > 25:
@@ -441,7 +503,7 @@ while Running:
             portalAppear = False
             dialogue = True
         
-    print(player.x, player.y)
+   # print(player.x, player.y)
 
     if backgroundState == 'Factory' and ramThiefHasSpawned == False:
         ramThiefHasSpawned = True
@@ -471,7 +533,7 @@ while Running:
         if player.x > 750:
             player.x = 0
             backgroundState = 'Bottom2'
-    print(backgroundState)
+   # print(backgroundState)
     if backgroundState == 'Bottom2':
         if player.x < 0:
             player.x = 750
@@ -488,10 +550,11 @@ while Running:
         if player.x > 750:
             player.x = 750
     if backgroundState == 'Bottom3':
-        if player.x < 0:
+        if player.x < 0 and currentSection == 'Message12' and backgroundState == 'Bottom3':
+            player.x = 750
+            backgroundState = 'FactoryDestroyed'
+        if player.x < 0 and currentSection != 'message12' and backgroundState == 'Bottom3':
             player.x = 0
-        #    player.x = 750
-        #    backgroundState = 'Factory'
         if player.x > 750:
             player.x = 0
             backgroundState = doors
@@ -504,10 +567,12 @@ while Running:
                 player.x = 0
         if player.x > 750:
             player.x = 750
-    print(currentSection)
+   # print(currentSection)
     if backgroundState == 'Bottom3' and player.y > 495 and currentSection == 'Message5':
         dialogue = True
 
+    if backgroundState == 'FactoryDestroyed' and dialogue == False:
+        dialogue = True
 
     if movement == True:
         player.move(key, backgroundState)
@@ -619,7 +684,7 @@ while Running:
 
     if tp.animation_done and teleport == True:
         tpCounter += 1
-        print(tpCounter)
+       # print(tpCounter)
 
     if tpCounter >= 150:
         tpCounter = 0 

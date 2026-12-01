@@ -69,7 +69,7 @@ while Running:
         
     screen.fill((0, 0, 0))
 
-    print(player.x, player.y)
+   # print(player.x, player.y)
     if stabby == True:
         stabbyCounter += 1
         if stabbyCounter > 25:

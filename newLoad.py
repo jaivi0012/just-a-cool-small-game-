@@ -388,7 +388,7 @@ while Running:
     if orcSoldierSpawn2 == True:
         orcSoldier2.draw(screen)
 
-    print(backgroundState)
+   # print(backgroundState)
 
     if orcSoldierSpawn2 == True or orcSoldierSpawn1 == True:
         if player.x > 750:
@@ -398,7 +398,7 @@ while Running:
     if backgroundState == 'back6':
          if player.x < 0:
             player.x = 0
-    print(player.x)
+   # print(player.x)
     player.playerDisplay(screen)
     Weapons.draw(screen, player)
     if guard1spawn == True:
