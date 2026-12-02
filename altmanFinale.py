@@ -32,16 +32,41 @@ downwardLunge = True
 stab = True
 stabbyCounter = 0
 movement = True
-backgroundState = 'FactoryDestroyed'
+backgroundState = 'School3'
 gameFont = pygame.font.Font(None, 36)
-currentSection = 'Castle1'
+currentSection = 'Message1'
 text = None
 maceCounter = 0
+messageIndex = 0
 dialogueBox = pygame.image.load('dialogueBox.png').convert_alpha()
 castleMusic = False
+bgChange = True
+
+enteranceRect = pygame.Rect(420, 380, 100, 150)
+roomRect = pygame.Rect(570, 215, 199, 450)
+
 message1 = [
-    ''
+    'ok its destroyed u can move on now ',
+    'move Right'
 ]
+
+message2 = [
+    'hey look its a school',
+    'we should go inside',
+    'schools have dedicated rooms for computers',
+    'ram altman and his bots must be inside',
+    'tryna steal ram from computers',
+    'we must go inside and eliminate him ',
+    'before he hurts someone',
+    'go to the enterance and press G'
+]
+
+message3 = [
+    'there it is the room with all th computers ',
+    'ram altman is hopefully also here',
+    'so we can end this all right now'
+]
+
 currentMessage = message1[0]
 while Running:
     events = None
@@ -51,6 +76,23 @@ while Running:
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_LCTRL and dialogue == True:
                 messageIndex += 1
+
+                if currentSection == 'Message1' and messageIndex > 1:
+                    messageIndex = 0
+                    currentSection = 'Message2'
+                    dialogue = False
+                    movement = True
+                if currentSection == 'Message2' and messageIndex > 7:
+                    messageIndex = 0
+                    currentSection = 'Message3'
+                    dialogue = False
+                    movement = True
+                if currentSection == 'Message3' and messageIndex > 2:
+                    messageIndex = 0
+                    currentSection = 'Message4'
+                    dialogue = False
+                    movement = True
+
             if movement == True:                  
                 if event.key == pygame.K_SPACE:
                     player.jump()  
@@ -67,8 +109,25 @@ while Running:
                 if event.key == pygame.K_e and downwardLunge == True and player.y < 500:
                     Weapons.downwardLunge(player)
                     downwardLunge = False
-        
+
+                if backgroundState == 'School2' and player.playerRect.colliderect(enteranceRect) and event.key == pygame.K_g:
+                    backgroundState = 'School3'
+                    player.x = 0
+                if backgroundState == 'School3' and player.playerRect.colliderect(roomRect) and event.key == pygame.K_g:
+                    backgroundState = 'School4'
+                    player.x = 0
+
     screen.fill((0, 0, 0))
+    print(player.x, player.y)
+    if dialogue == True and currentSection == 'Message1':
+        currentMessage = message1[messageIndex]
+    if dialogue == True and currentSection == 'Message2':
+        currentMessage = message2[messageIndex]
+    if dialogue == True and currentSection == 'Message3':
+        currentMessage = message3[messageIndex]
+    
+    if dialogue == True and movement == True:
+        movement = False
 
     if stabby == True:
         stabbyCounter += 1
@@ -99,6 +158,60 @@ while Running:
     if Dead == True:
         pass
 
+# ---------------------------------------------------------------------------------------------------------------------------------------------------
+# the background section
+    if bgChange == True:
+
+        if backgroundState == 'FactoryDestroyed':
+            if player.x > 750: 
+                backgroundState = 'School1'
+                player.x = 0
+            if player.x < 0:
+                player.x = 0
+
+        if backgroundState == 'School1':
+            if player.x > 750:
+                backgroundState = 'School2'
+                player.x = 0
+            if player.x < 0:
+                backgroundState = 'FactoryDestroyed'
+                player.x = 750
+
+        if backgroundState == 'School2':
+            if currentSection == 'Message2' and dialogue == False:
+                dialogue = True
+            if player.x > 750:
+                player.x = 750
+            if player.x < 0:
+                backgroundState = 'School1'
+                player.x = 750
+
+        if backgroundState == 'School3':
+            if currentSection == 'Message3' and dialogue == False:
+                dialogue = True
+            if player.x > 750:
+                player.x = 750
+            if player.x < 0:
+                backgroundState = 'School2'
+                player.x = 430
+
+        if backgroundState == 'School4':
+            if currentSection == 'Message4' and dialogue == False:
+                dialogue = True
+            if player.x > 750:
+                player.x = 750
+            if player.x < 0:
+                backgroundState = 'School3'
+                player.x = 570
+
+
+    if bgChange == False:
+        if player.x > 750:
+            player.x = 750
+        if player.x < 0:
+            player.x = 0
+
+# -------------------------------------------------------------------------------------------------------------------------------------------------------------
     Weapons.update(player, orc_List)
     if dialogue == True:
             movement = False
@@ -130,6 +243,7 @@ while Running:
             if key[pygame.K_q]:
                 Weapons.stabShot(orc_List, player)
 
+
     bg.collision(backgroundState, player)
     player.playerDisplay(screen)
     Weapons.draw(screen, player)
@@ -139,5 +253,7 @@ while Running:
             textSurface = gameFont.render(currentMessage, True, (255, 255, 255))
             screen.blit(textSurface, (80, 535))
     screen.blit(text, (20, 20))
-    pygame.display.flip()  
+   # pygame.draw.rect(screen, (0, 255, 0), enteranceRect, 2)
+   # pygame.draw.rect(screen, (0, 255, 0), roomRect, 2)
+    pygame.display.flip()
     clock.tick(60)

@@ -34,6 +34,12 @@ class background:
         self.factoryDestroyed = pygame.image.load('backgroundImg/factoryDestroyed.png').convert()
         self.reactor1 = pygame.image.load('backgroundImg/reactor1.png').convert()
         self.factory = pygame.image.load('backgroundImg/Factory.png').convert()
+        self.school1 = pygame.image.load('backgroundImg/school1.png').convert()
+        self.school2 = pygame.image.load('backgroundImg/school2.png').convert()
+        self.school3 = pygame.image.load('backgroundImg/school3.png').convert()
+        self.school4 = pygame.image.load('backgroundImg/school4.png').convert()
+        self.school5 = pygame.image.load('backgroundImg/school5.png').convert()
+        
     def draw(self, screen, currentBackgroundReq):
         currentBack = None
         if currentBackgroundReq == 'back1':
@@ -108,6 +114,17 @@ class background:
             currentBack = self.reactor1
         if currentBackgroundReq == 'Reactor3':
             currentBack = self.reactor1  
+
+        if currentBackgroundReq == 'School1':
+            currentBack = self.school1
+        if currentBackgroundReq == 'School2':
+            currentBack = self.school2
+        if currentBackgroundReq == 'School3':
+            currentBack = self.school3
+        if currentBackgroundReq == 'School4':
+            currentBack = self.school4
+        if currentBackgroundReq == 'School5':
+            currentBack = self.school5
          
         screen.blit(currentBack, (0, 0))
 
