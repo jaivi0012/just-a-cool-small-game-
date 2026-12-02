@@ -581,11 +581,100 @@ while Running:
     if player.health <= 0:
         Dead = True
     if Dead == True:
+        deathText = gameFont.render('YOU DIED', True, (255, 0, 0))
+        screen.blit(deathText, (340, 280))
+        pygame.display.flip()
+        pygame.time.delay(1000)
+        pygame.event.clear()
+        pygame.mixer.music.stop()
+        pygame.mixer.stop()
+
+        player.x = 0
+        player.y = 500
+        player.y_velocity = 0
+        player.health = 3000
+        player.Direction = 'Right'
+        player.jumpCounter = 0
+        player.on_ground = False
+        player.moving = False
+        player.under = False
+
+        Weapons.maceU = False
+        Weapons.orbitalStarted = False
+        Weapons.orbital = False
+        Weapons.nuke = False
+        Weapons.tntAnimD = False
+        Weapons.stabActive = False
+        Weapons.tntY = 0
+        Weapons.tntVelocity = 0
+        Weapons.orbitalCounter = 0
+        Weapons.orbitalCycle = 3
+        Weapons.currentWeapon = 'mace'
+
+        lunge = True
+        attack = False
+        lungeCounter = 0
+        stabby = False
+        stabbyCounter = 0
+        maceCounter = 0
+        downwardLunge = True
+        orbital = False
+        stab = False
+
         for i, ai in enumerate(allAi):
             ai.reset()
             aiSpawns[i] = False
-            if ai in orc_List:
-                orc_List.remove(ai)
+        orc_List.clear()
+        AiSpawnAll = False
+        allDead = False
+        waves = False
+        aiWaves = 0
+        newSpawn = True
+        aiRestriction = False
+
+        guardianAi.reset()
+        guardAiSpawn = False
+        guardAihasSpawned = False
+
+        RamThief = RamAltman.ramAltman(650, 50, move, 65, 175)
+        RamThief.healthChange(20)
+        ramThiefSpawn = False
+        ramThiefHasSpawned = False
+        RamAttack = False
+        AltmanAttack = False
+        AltmanHasSpawned = False
+        AltmanSpawn = False
+        ram_Shower = ramShower.RamShower(800, 600, obj_amount=30, size=(50, 60))
+        ramRain = False
+
+        reactorStatus = 0
+        doorEnter = 1
+        doors = 'Bottom4'
+        doorDisabled1 = False
+        doorDisabled2 = True
+        doorDisabled3 = True
+        healthhasbeenset = False
+
+        tp = phaseBreak.teleport(400, 250)
+        teleport = False
+        hasTeleported = False
+        tpCounter = 0
+        consent = False
+        portalAppear = False
+
+        messageIndex = 0
+        currentSection = 'Message1'
+        currentMessage = message1[0]
+        backgroundState = 'Mountain10'
+        dialogue = True
+        movement = False
+        bgChange = True
+        Rain = False
+        rainSound = True
+        castleMusic = False
+
+        Dead = False
+        
     Weapons.update(player, orc_List)
     if dialogue == True:
             movement = False
@@ -706,3 +795,5 @@ while Running:
     screen.blit(text, (20, 20))
     pygame.display.flip()  
     clock.tick(60)
+
+import altmanFinale
