@@ -8,6 +8,8 @@ else:
 import playerLogic
 import weapons
 import backgroundLoader
+import RamAltman
+import AiEnemy
 
 pygame.init()
 pygame.mixer.init(frequency=22050, size=-16, channels=2, buffer=512)
@@ -15,6 +17,33 @@ pygame.mixer.set_num_channels(100000)
 screen = pygame.display.set_mode((800, 600))
 clock = pygame.time.Clock()
 bg = backgroundLoader.background()
+move = False
+RamThief = RamAltman.ramAltman(650, 400, move, 65, 175)
+bigAi = AiEnemy.AiEnemy(500, 460, 140, 200, 400, 5)
+aiHeight = 200
+aiWidth = 140
+aiY = 460
+
+aiConfigs = [
+    (50, 2.5),  (500, 2.7), (30, 2.2),  (300, 3.5), (400, 1.5),
+    (100, 2.4), (507, 2.3), (150, 1.1), (600, 2.1), (700, 2.9),
+    (750, 1.9), (244, 3.5), (124, 3.4), (470, 3.1), (290, 2.0),
+    (550, 1.8), (215, 1.6), (703, 2.4), (740, 1.4), (660, 4.0),
+]
+
+allAi = []
+aiSpawns = []
+aiWaves = 0
+AiSpawnAll = False
+waves = False
+newSpawn = True
+for x, speed in aiConfigs:
+    allAi.append(AiEnemy.AiEnemy(x, aiY, aiWidth, aiHeight, 400, speed))
+    aiSpawns.append(False)
+
+RamThiefSpawn = False
+RamThiefSpawned = False
+RamThiefHostility = False
 backgroundDraw = None
 player = playerLogic.Player(0, 500)   
 Weapons = weapons.Weapons(player)
@@ -26,13 +55,13 @@ lunge = True
 attack = False
 lungeCounter = 0
 change = False
-dialogue = False
+dialogue = True
 orbital = True
 downwardLunge = True
 stab = True
 stabbyCounter = 0
 movement = True
-backgroundState = 'School3'
+backgroundState = 'FactoryDestroyed'
 gameFont = pygame.font.Font(None, 36)
 currentSection = 'Message1'
 text = None
@@ -41,7 +70,9 @@ messageIndex = 0
 dialogueBox = pygame.image.load('dialogueBox.png').convert_alpha()
 castleMusic = False
 bgChange = True
-
+hostility = True
+aiHasSpawned = False
+allDead = True
 enteranceRect = pygame.Rect(420, 380, 100, 150)
 roomRect = pygame.Rect(570, 215, 199, 450)
 
@@ -62,9 +93,36 @@ message2 = [
 ]
 
 message3 = [
-    'there it is the room with all th computers ',
+    'there it is the room with all the computers ',
     'ram altman is hopefully also here',
     'so we can end this all right now'
+]
+
+message4 = [
+    'there look at him still stealing ram from computers',
+    'we must stop him at all cost and end this ramagetthon'
+]
+
+message5 = [
+    'SYSTEM = if he uses RamShower little innocent kids will Die',
+    'RamAltman = I may be a Ramthief but im not a monster',
+    'RamAltman = I will not use my power to Hurt innocent Kids',
+    'RamAltman = also my bots should be enough to defeat you ',
+    'AiBot = Use the RamShower our priority is Ram',
+    'AiBot = these pathetic little lives dont matter to us',
+    'RamAltman = no i wont use it i am not a Monster',
+    'RamAltman = now Attack him Call Reinforcements',
+    'RamAltman = this is the end of him today',
+    'RamAltman = Show him our real power',
+    'RamAltman = Call every AIBot we have atleast 1000 bots',
+    'RamAltman = your Wish is my command Sir'
+]
+
+message6 = [
+    'RamAltman = you cant defeat me',
+    'RamAltman = Whenever im about to die i can teleport',
+    'RamAltman = imma go loot other rooms and dont follow me',
+    'RamAltman = u got biggerthings to worry about than to follow me'
 ]
 
 currentMessage = message1[0]
@@ -90,6 +148,21 @@ while Running:
                 if currentSection == 'Message3' and messageIndex > 2:
                     messageIndex = 0
                     currentSection = 'Message4'
+                    dialogue = False
+                    movement = True
+                if currentSection == 'Message4' and messageIndex > 1:
+                    messageIndex = 0
+                    currentSection = 'Message5'
+                    dialogue = False
+                    movement = True
+                if currentSection == 'Message5' and messageIndex > 11:
+                    messageIndex = 0
+                    currentSection = 'Message6'
+                    dialogue = False
+                    movement = True
+                if currentSection == 'Message6' and messageIndex > 3:
+                    messageIndex = 0
+                    currentSection = 'Message7'
                     dialogue = False
                     movement = True
 
@@ -125,7 +198,12 @@ while Running:
         currentMessage = message2[messageIndex]
     if dialogue == True and currentSection == 'Message3':
         currentMessage = message3[messageIndex]
-    
+    if dialogue == True and currentSection == 'Message4':
+        currentMessage = message4[messageIndex]
+    if dialogue == True and currentSection == 'Message5':
+        currentMessage = message5[messageIndex]
+    if dialogue == True and currentSection == 'Message6':
+        currentMessage = message6[messageIndex]
     if dialogue == True and movement == True:
         movement = False
 
@@ -158,6 +236,11 @@ while Running:
     if Dead == True:
         pass
 
+# ENEMY SPAWNING ------------------------------------------------------------------------------------------------------------------------------------------------
+    if backgroundState == 'School4' and RamThiefSpawned == False:
+        RamThiefSpawn = True
+        RamThiefSpawned = True
+        bgChange = False
 # ---------------------------------------------------------------------------------------------------------------------------------------------------
 # the background section
     if bgChange == True:
@@ -234,7 +317,49 @@ while Running:
         lunge = True
         lungeCounter = 0
         attack = False
-    
+
+    if waves == True:
+        if allDead == True:
+            if aiWaves < 10: 
+                AiSpawnAll = True
+                aiWaves += 1
+            else:
+                waves = False
+                aiWaves = 0
+                dialogue = True  
+
+    if RamThiefSpawn == True:
+        RamThief.update()
+        RamThief.powerPunch(player)
+        RamThief.restrict()
+        RamThief.draw(screen, gameFont)
+        if RamThief.health <= 0:
+            RamThiefHostility = False
+            RamThiefSpawn = False
+            RamThiefSpawned = False
+            bgChange = True
+
+    if AiSpawnAll:
+        for i in range(len(allAi)):
+            aiSpawns[i] = True
+        AiSpawnAll = False
+
+    allDead = not any(aiSpawns)
+    for i, ai in enumerate(allAi):
+        if aiSpawns[i]:
+            if ai.health <= 0:
+                aiSpawns[i] = False
+                ai.reset()
+                if ai in orc_List:
+                    orc_List.remove(ai)
+            else:
+                ai.approach(player, hostility)
+                ai.attack(player, hostility)
+                ai.update()
+                ai.Draw(screen)
+                if ai not in orc_List:
+                    orc_List.append(ai)
+
     player.playerUpdate()
     if movement == True:
         if orbital == True:
