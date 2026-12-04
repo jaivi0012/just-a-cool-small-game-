@@ -241,6 +241,16 @@ class ramAltman:
         if self.ox < 0:
             self.ox = 0
 
+    def velocityUpdate(self):
+        self._apply_velocity()
+        self.orcRect = pygame.Rect(self.ox, self.oy, self.width, self.height)
+        self.oldx = self.ox
+
+        if self.orcVelocityX < -0.1:
+            self.Direction = 'Left'
+        elif self.orcVelocityX > 0.1:
+            self.Direction = 'Right'
+
     def draw(self, screen, font):
         screen.blit(self.AltmanDraw, (self.ox, self.oy))
        # pygame.draw.rect(screen, (0, 255, 0), self.orcRect, 2)
