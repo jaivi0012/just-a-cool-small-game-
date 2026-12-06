@@ -28,6 +28,9 @@ class ramAltman:
         self.move = move
         self.oldx = ox
 
+        self.dogAttackCooldown = 60
+        self.dogAttackCounter = 0
+        self.hasAttackedDog = False
         self.health = 30000
         self.punchDamage = 45
         self.punched = False
@@ -250,6 +253,18 @@ class ramAltman:
             self.Direction = 'Left'
         elif self.orcVelocityX > 0.1:
             self.Direction = 'Right'
+
+    def attackDog(self, dog_List):
+        if self.hasAttackedDog == False:
+            for dog in dog_List:
+                if self.orcRect.colliderect(dog.rect):
+                    dog.health -= 3
+                    self.hasAttackedDog = True
+        if self.hasAttackedDog == True:
+            self.dogAttackCounter += 1
+            if self.dogAttackCounter > self.dogAttackCooldown:
+                self.dogAttackCounter = 0
+                self.hasAttackedDog = False
 
     def draw(self, screen, font):
         screen.blit(self.AltmanDraw, (self.ox, self.oy))

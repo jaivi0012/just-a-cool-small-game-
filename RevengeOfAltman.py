@@ -336,6 +336,8 @@ while Running:
                 if event.key == pygame.K_e and downwardLunge == True and player.y < 500:
                     Weapons.downwardLunge(player)
                     downwardLunge = False
+                if event.key == pygame.K_z:
+                    Weapons.assist(player)
                 if event.key == pygame.K_g:
                     if guardAihasSpawned == True and guardAiSpawn == False:
                         if doorDisabled1 == False:

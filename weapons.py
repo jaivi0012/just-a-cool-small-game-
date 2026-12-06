@@ -1,6 +1,7 @@
 import pygame
 import math
-
+import wolf
+import random
 class Weapons:
     def __init__(self, player):
         self.currentWeapon = 'mace'
@@ -8,6 +9,9 @@ class Weapons:
         self.maceCounter = 0
         self.Knockback = 20
         self.orbitalCounter = 0
+        self.wolves = []
+        self.wolvesAmount = 30
+
         self.orbitalCycle = 3
         self.tntVelocity = 0
         self.stabnuke = True
@@ -16,6 +20,7 @@ class Weapons:
         self.stabCycle = 0
         self.explodeY = 0
         self.stabActive = False
+        self.wolvesSpawn = False
         self.stabIndex = 0
         self.stabTimer = 0
         self.stabPoints = []
@@ -147,6 +152,24 @@ class Weapons:
                     self.stabActive = False
                     self.stabIndex = 0
 
+        if self.wolvesSpawn == True:
+            for w in self.wolves[:]:
+                if w.health <= 0:
+                    self.wolves.remove(w)
+                else:
+                    w.update(orc_List, player)
+
+            if len(self.wolves) == 0:
+                self.wolvesSpawn = False
+
+    def assist(self, player):
+        if self.wolvesSpawn == False:
+            self.wolves = []
+            for i in range(self.wolvesAmount):
+                spawnX = player.x + random.randint(-60, 60)
+                speed = random.uniform(3.5, 6.5)
+                self.wolves.append(wolf.Wolf(spawnX, 525, 150, 250, speed))
+            self.wolvesSpawn = True
             
     def mace(self, orc_List, player):
         self.currentWeapon = 'mace'
@@ -239,6 +262,8 @@ class Weapons:
         self.currentWeapon = 'spear'
         player.y_velocity += 20
         self.lungeSfx.play
+
+    
     def draw(self, screen, player):
 
         if self.currentWeapon == 'mace':
@@ -256,6 +281,11 @@ class Weapons:
                 self.currentImg = self.rod_right
             if player.Direction == 'Left':
                 self.currentImg = self.rod_left
+
+        if self.wolvesSpawn == True:
+            for w in self.wolves:
+                if w.health > 0:
+                    w.Draw(screen)
 
         # orbital explosion (the horizontal row)
         if self.tntAnimD == True and self.tntDraw != None:

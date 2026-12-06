@@ -9,6 +9,9 @@ class AiEnemy:
         self.health = health
         self.speed = speed
         self.orcVelocityX = 0
+        self.dogAttackCooldown = 60
+        self.dogAttackCounter = 0
+        self.hasAttackedDog = False
         self.accel = 0
         self.friction = 0.9
         self.attackDamage = 9
@@ -95,6 +98,21 @@ class AiEnemy:
         
     def update(self):
         self.orcRect = pygame.Rect(self.ox, self.oy, self.width, self.height)
+
+    def attackDog(self, dog_List):
+        if self.hasAttackedDog == False:
+            for dog in dog_List:
+                if self.orcRect.colliderect(dog.rect):
+                    dog.health -= 3
+            self.hasAttackedDog = True
+        if self.hasAttackedDog == True:
+            self.dogAttackCounter += 1
+            if self.dogAttackCounter > self.dogAttackCooldown:
+                self.dogAttackCounter = 0
+                self.hasAttackedDog = False
+
+    def healthChange(self, setHealth):
+        self.health = setHealth
 
     def reset(self):
         self.ox = self.startX

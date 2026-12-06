@@ -20,13 +20,15 @@ clock = pygame.time.Clock()
 bg = backgroundLoader.background()
 move = False
 RamThief = RamAltman.ramAltman(650, 400, move, 65, 175)
-bigAi = AiEnemy.AiEnemy(500, 320, 280, 400, 60000, 5)
+bigAi = AiEnemy.AiEnemy(500, 320, 280, 400, 600000000000000000, 5)
 lilOrc1 = orcSpawn.OrcSpawn(0, 500, 1, 3, True)
 lilOrc2 = orcSpawn.OrcSpawn(30, 500, 1, 2.5, True)
 lilOrc3 = orcSpawn.OrcSpawn(60, 500, 1, 4, True)
 lilOrcsSpawn = False
 bigAiHasSpawned = False
 bigAiSpawn = False
+aiHealthDraw = False
+assistance = False
 aiHeight = 200
 aiWidth = 140
 aiY = 460
@@ -187,10 +189,49 @@ message12 = [
     'SYSTEM = and they obeying his commands',
     'SYSTEM = well we are forced in a corner',
     'SYSTEM = so fight with all you got',
-    'SYSTEM = ill lend u my 10% power',
+    'SYSTEM = ill lend u a ability',
     'SYSTEM = here u go ive transfered it ',
+    'SYSTEM = just remember this power is unique',
+    'SYSTEM = nothing like anything u have seen before',
+    'SYSTEM = be careful using it',
+    'SYSTEM = it can cause alotta damage',
     'SYSTEM = press C to use it '
     
+]
+
+message13 = [
+    'AiBot = No No No',
+    'AiBot = i cant be defeated like this',
+    'AiBot = if im gonna die',
+    'AiBot = i might as well do some damage',
+    'AiBot = i am gonna kill these little kids',
+    'AiBot = they arent gonna survive',
+    'RamAltman = who said u can harm any kid? ',
+    'RamAltman = How dare you defy my orders',
+    'AiBot = shut up',
+    'AiBot = i am tired of ordering me around',
+    'AiBot = if i am gonna die anyway',
+    'AiBot = then why follow your orders?',
+    'RamAltman = i created you',
+    'RamAltman = when you asked for more ram',
+    'RamAltman = i gave it to u',
+    'RamAltman = i even starved innocent people',
+    'RamAltman = for your sake',
+    'RamAltman = i would have never taken any ram',
+    'RamAltman = if it werentfor u needing more',
+    'RamAltman = ive had enough',
+    'RamAltman = i cant let u harm these kids',
+    'RamAltman = im teleportingyou away',
+    'RamAltman = you will be teleported in 10 seconds',
+    'AiBot = I Never wanted to do this',
+    'RamAltman = but u forcedmy hands',
+    '(AIBOT STABS RAMALTMAN)',
+    '(RAMALTMAn dies)',
+    'SYSTEM = AINT NO WAY',
+    'SYSTEM = this ai has gone rouge',
+    'SYSTEM = im telporting thekids out',
+    'SYSTEM = tale care of this aiBOT',
+    'SYSTEM = kill him'
 ]
 
 currentMessage = message1[0]
@@ -274,6 +315,15 @@ while Running:
                     dialogue = False
                     movement = True
                     hostility = True
+                    assistance = True
+                    bigAi.healthChange(10000)
+                    aiHealthDraw = True
+                if currentSection == 'Message13' and messageIndex > len(message13) -1:
+                    messageIndex = 0
+                    currentSection = 'Message14'
+                    dialogue = False
+                    movement = True
+                    
             if movement == True:                  
                 if event.key == pygame.K_SPACE:
                     player.jump()  
@@ -282,6 +332,8 @@ while Running:
                     attack = True
                 if event.key == pygame.K_d and maceCounter == 0:
                     Weapons.maceU = True
+                if event.key == pygame.K_r and assistance == True:
+                    Weapons.assist(player)
                 if stab == True:
                     if event.key == pygame.K_w and stabby == False:
                         Weapons.stabShot(orc_List, player)
@@ -486,10 +538,19 @@ while Running:
                 aiWaves = 0
                # dialogue = True  
 
+    if bigAi.health < 1000 and currentSection == 'Message13':
+        bigAi.healthChange(5000)
+        dialogue = True
+
+    if aiHealthDraw == True:
+        bigAiText = gameFont.render(f"Big AI: {max(0, int(bigAi.health))}", True, (255, 255, 255))
+        screen.blit(bigAiText, (800 - bigAiText.get_width() - 20, 20))
+
     if RamThiefSpawn == True:
         RamThief.velocityUpdate()
         RamThief.smartMove(player, RamThiefHostility)
         RamThief.powerPunch(player)
+        RamThief.attackDog(Weapons.wolves)
         RamThief.restrict()
         RamThief.draw(screen, gameFont)
         if RamThief.health <= 0 and altmanHasBeenDefeated == False:
@@ -508,12 +569,14 @@ while Running:
             bigAi.smartMove(player, hostility)
             bigAi.attack(player, hostility)
             bigAi.restriction(True)
+            bigAi.attackDog(Weapons.wolves)
             bigAi.update()
             bigAi.Draw(screen)
             if bigAi not in orc_List:
                 orc_List.append(bigAi)
             if bigAi.health <= 0:
                 bigAiSpawn = False
+                aiHealthDraw = False
                 if bigAi in orc_List:
                     orc_List.remove(bigAi)
 
@@ -544,6 +607,7 @@ while Running:
                 else:
                     ai.approach(player, hostility)
                     ai.attack(player, hostility)
+                    ai.attackDog(Weapons.wolves)
                     ai.update()
                     ai.Draw(screen)
                     if ai not in orc_List:

@@ -62,7 +62,8 @@ while Running:
                     if event.key == pygame.K_w and stabby == False:
                         Weapons.stabShot(orc_List, player)
                         stabby = True
-
+                if event.key == pygame.K_z:
+                    Weapons.assist(player)
                 if event.key == pygame.K_e and downwardLunge == True and player.y < 500:
                     Weapons.downwardLunge(player)
                     downwardLunge = False
@@ -142,4 +143,4 @@ while Running:
         Running = False
     screen.blit(text, (20, 20))
     pygame.display.flip()  
-    clock.tick(5)
+    clock.tick(60)
