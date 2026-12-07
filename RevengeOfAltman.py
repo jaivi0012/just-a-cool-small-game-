@@ -336,8 +336,8 @@ while Running:
                 if event.key == pygame.K_e and downwardLunge == True and player.y < 500:
                     Weapons.downwardLunge(player)
                     downwardLunge = False
-                if event.key == pygame.K_z:
-                    Weapons.assist(player)
+               # if event.key == pygame.K_z:
+                #    Weapons.assist(player)
                 if event.key == pygame.K_g:
                     if guardAihasSpawned == True and guardAiSpawn == False:
                         if doorDisabled1 == False:
@@ -360,7 +360,7 @@ while Running:
                                 waves = True
     screen.fill((0, 0, 0)) 
 
-    if currentSection == 'message12' and backgroundState == 'Bottom3':
+    if currentSection == 'Message12' and backgroundState == 'Bottom3':
         if player.x < 0:
             backgroundState = 'FactoryDestroyed'
             player.x = 750
@@ -374,9 +374,13 @@ while Running:
                 doorDisabled1 = True
             backgroundState = doors
             dialogue = True
+        if player.x > 750:
+            player.x = 750
     if currentSection != 'Message8' and backgroundState == 'Reactor1':
         if player.x < 0:
             player.x = 0
+        if player.x > 750:
+            player.x = 750
 
     if currentSection == 'Message10' and backgroundState == 'Reactor2':
         if player.x < 0:
@@ -555,7 +559,7 @@ while Running:
         if player.x < 0 and currentSection == 'Message12' and backgroundState == 'Bottom3':
             player.x = 750
             backgroundState = 'FactoryDestroyed'
-        if player.x < 0 and currentSection != 'message12' and backgroundState == 'Bottom3':
+        if player.x < 0 and currentSection != 'Message12' and backgroundState == 'Bottom3':
             player.x = 0
         if player.x > 750:
             player.x = 0

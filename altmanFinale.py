@@ -159,7 +159,7 @@ message9 = [
     'AiBot = just give up',
     'AiBot = u may get some mercy from altman',
     'AiBot = but not from me',
-    'AiBot = after your gone i wont spare any life'
+    'AiBot = after your gone i wont spare any life',
     'AiBot = this school will be a graveyard',
     'AiBot = ARMY ATTACK!!!!'
 ]
@@ -195,7 +195,7 @@ message12 = [
     'SYSTEM = nothing like anything u have seen before',
     'SYSTEM = be careful using it',
     'SYSTEM = it can cause alotta damage',
-    'SYSTEM = press C to use it '
+    'SYSTEM = press R to use it '
     
 ]
 
@@ -232,6 +232,10 @@ message13 = [
     'SYSTEM = im telporting thekids out',
     'SYSTEM = tale care of this aiBOT',
     'SYSTEM = kill him'
+]
+
+message14 = [
+    'next Part Comin soon'
 ]
 
 currentMessage = message1[0]
@@ -302,28 +306,38 @@ while Running:
                     movement = True
                     hostility = True
                     player.health = 10000
-                if currentSection == 'Message11' and messageIndex > len(message11) -1:
+                if currentSection == 'Message11' and messageIndex > len(message11) - 1:
                     messageIndex = 0
                     currentSection = 'Message12'
-                   # dialogue = False
                     movement = True
-                    hideAi = False
                     hostility = False
-                if currentSection == 'Message12' and messageIndex > len(message12) -1:
+
+                if currentSection == 'Message12' and messageIndex > len(message12) - 1:
                     messageIndex = 0
                     currentSection = 'Message13'
                     dialogue = False
                     movement = True
+                    hideAi = False
                     hostility = True
                     assistance = True
+                    bigAi.ox = 730
+                    for ai in allAi:
+                        ai.ox = 750
                     bigAi.healthChange(10000)
                     aiHealthDraw = True
-                if currentSection == 'Message13' and messageIndex > len(message13) -1:
+
+                if currentSection == 'Message13' and messageIndex > len(message13) - 1:
                     messageIndex = 0
                     currentSection = 'Message14'
                     dialogue = False
                     movement = True
-                    
+                    hostility = True
+                    lilOrcsSpawn = False
+                if currentSection == 'Message14' and messageIndex > len(message14) -1:
+                    messageIndex - 0
+                    Running = False
+
+
             if movement == True:                  
                 if event.key == pygame.K_SPACE:
                     player.jump()  
@@ -351,9 +365,9 @@ while Running:
                     player.x = 0
 
     screen.fill((0, 0, 0))
-    print(player.x, player.y)
-    print(backgroundState)
-    print(currentSection)
+   # print(player.x, player.y)
+   # print(backgroundState)
+   # print(currentSection)
     if dialogue == True and currentSection == 'Message1':
         currentMessage = message1[messageIndex]
     if dialogue == True and currentSection == 'Message2':
@@ -378,9 +392,16 @@ while Running:
         currentMessage = message11[messageIndex]
     if dialogue == True and currentSection == 'Message12':
         currentMessage = message12[messageIndex]
+    if dialogue == True and currentSection == 'Message13':
+        currentMessage = message13[messageIndex]
+    if dialogue == True and currentSection == 'Message14':
+        currentMessage = message14[messageIndex]
     if dialogue == True and movement == True:
         movement = False
 
+    if dialogue == True:
+        Weapons.wolvesSpawn = False
+    
     if stabby == True:
         stabbyCounter += 1
         if stabbyCounter > 25:
@@ -408,7 +429,77 @@ while Running:
         Dead = True
 
     if Dead == True:
-        pass
+        deathText = gameFont.render('YOU DIED', True, (255, 0, 0))
+        screen.blit(deathText, (340, 280))
+        pygame.display.flip()
+        pygame.time.delay(1000)
+        pygame.event.clear()
+        pygame.mixer.music.stop()
+        pygame.mixer.stop()
+
+        player.x = 0
+        player.y = 500
+        player.y_velocity = 0
+        player.health = 3000
+        player.Direction = 'Right'
+        player.jumpCounter = 0
+
+        Weapons.maceU = False
+        Weapons.orbitalStarted = False
+        Weapons.orbital = False
+        Weapons.nuke = False
+        Weapons.tntAnimD = False
+        Weapons.stabActive = False
+        Weapons.wolvesSpawn = False
+        Weapons.wolves = []
+        Weapons.tntY = 0
+        Weapons.tntVelocity = 0
+        Weapons.orbitalCounter = 0
+        Weapons.orbitalCycle = 3
+        Weapons.currentWeapon = 'mace'
+
+        lunge = True
+        attack = False
+        lungeCounter = 0
+        stabby = False
+        stabbyCounter = 0
+        maceCounter = 0
+        downwardLunge = True
+        assistance = False
+
+        for i, ai in enumerate(allAi):
+            ai.reset()
+            aiSpawns[i] = False
+        orc_List.clear()
+        AiSpawnAll = False
+        allDead = True
+        waves = False
+        aiWaves = 0
+        endlessWaves = False
+        hideAi = False
+        hostility = False
+
+        RamThief = RamAltman.ramAltman(650, 400, move, 65, 175)
+        RamThiefSpawn = False
+        RamThiefSpawned = False
+        RamThiefHostility = False
+        altmanHasBeenDefeated = False
+
+        bigAi = AiEnemy.AiEnemy(500, 320, 280, 400, 600000000000000000, 5)
+        bigAiSpawn = False
+        bigAiHasSpawned = False
+        aiHealthDraw = False
+        lilOrcsSpawn = False
+        goLeft = False
+
+        messageIndex = 0
+        currentSection = 'Message1'
+        currentMessage = message1[0]
+        backgroundState = 'FactoryDestroyed'
+        bgChange = True
+        dialogue = True
+        movement = False
+        Dead = False
 
 # ENEMY SPAWNING ------------------------------------------------------------------------------------------------------------------------------------------------
     if backgroundState == 'School4' and RamThiefSpawned == False:
@@ -500,6 +591,7 @@ while Running:
         for ai in allAi:
             ai.ox = 2000
             ai.orcVelocityX = 0
+        orc_List.clear()
     Weapons.update(player, orc_List)
     if dialogue == True:
             movement = False
@@ -538,8 +630,9 @@ while Running:
                 aiWaves = 0
                # dialogue = True  
 
-    if bigAi.health < 1000 and currentSection == 'Message13':
+    if bigAi.health < 1000 and currentSection == 'Message13' and dialogue == False:
         bigAi.healthChange(5000)
+        hostility = False
         dialogue = True
 
     if aiHealthDraw == True:
@@ -562,7 +655,12 @@ while Running:
             dialogue = True
             if RamThief in orc_List:
                 orc_List.remove(RamThief)
-
+    
+    if backgroundState == 'School5':
+        if player.x > 750:
+            player.x = 750
+        if player.x < 0:
+            player.x = 0
 
     if hideAi == False:
         if bigAiSpawn == True:
@@ -577,14 +675,16 @@ while Running:
             if bigAi.health <= 0:
                 bigAiSpawn = False
                 aiHealthDraw = False
+                endlessWaves = False
+                waves = False
+                dialogue = True
+                for i, ai in enumerate(allAi):
+                    aiSpawns[i] = False
+                    ai.reset()
+                    if ai in orc_List:
+                        orc_List.remove(ai)
                 if bigAi in orc_List:
                     orc_List.remove(bigAi)
-
-        if lilOrcsSpawn == True:
-            lilOrc1.draw(screen)
-            lilOrc2.draw(screen)
-            lilOrc3.draw(screen)
-
         if endlessWaves == True:
             for i in range(len(allAi)):
                 if aiSpawns[i] == False:
@@ -612,6 +712,12 @@ while Running:
                     ai.Draw(screen)
                     if ai not in orc_List:
                         orc_List.append(ai)
+
+    if lilOrcsSpawn == True:
+        lilOrc1.draw(screen)
+        lilOrc2.draw(screen)
+        lilOrc3.draw(screen)
+
     player.playerUpdate()
     if movement == True:
         if orbital == True:
