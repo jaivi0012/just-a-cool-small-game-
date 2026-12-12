@@ -11,6 +11,8 @@ import orcSpawn
 import pumpkinBoss
 import backgroundLoader
 import orcBoss
+import evilCat
+import friendlySystem
 
 pygame.init()
 pygame.mixer.init(frequency=22050, size=-16, channels=2, buffer=512)
@@ -19,11 +21,14 @@ screen = pygame.display.set_mode((800, 600))
 clock = pygame.time.Clock()
 bg = backgroundLoader.background()
 backgroundDraw = None
-player = playerLogic.Player(0, 500)   
+player = playerLogic.Player(0, 500)
+system = friendlySystem.System(400, 600, player)
+kitty = evilCat.evilCat(600, 475, 100000, 2.5, True)  
 Weapons = weapons.Weapons(player)
+kittySpawn = True
 Running = True
 stabby = False
-orc_List = []
+orc_List = [kitty]
 Dead = False
 lunge = True
 attack = False
@@ -122,7 +127,16 @@ while Running:
         lunge = True
         lungeCounter = 0
         attack = False
-    
+
+    if kittySpawn == True:
+        kitty.smartMove(player)
+        kitty.update()
+        kitty.draw(screen)
+
+    system.follow()
+    system.update()
+    system.draw(screen)
+
     player.playerUpdate()
     if movement == True:
         if orbital == True:
@@ -134,6 +148,12 @@ while Running:
     bg.collision(backgroundState, player)
     player.playerDisplay(screen)
     Weapons.draw(screen, player)
+
+    if kittySpawn == True:
+            kitty.smartMove(player)
+            kitty.update()
+            kitty.draw(screen)
+    
 
     if dialogue == True:
             screen.blit(dialogueBox, (50, 510))

@@ -216,7 +216,8 @@ message11 = [
 message12 = [
     'damn we desroyed this place preety good',
     'now lets end ram altman',
-    'keep marching right'
+    'keep marching right',
+    'next part coming soon'
 ]
 
 
@@ -316,7 +317,7 @@ while Running:
                     dialogue = False
                     movement = True
                     currentSection = 'Message12'
-                if currentSection == 'Message12' and messageIndex > 2:
+                if currentSection == 'Message12' and messageIndex > 3:
                     messageIndex = 0
                     dialogue = False
                     movement = True
@@ -802,4 +803,4 @@ while Running:
     pygame.display.flip()  
     clock.tick(60)
 
-import altmanFinale
+# import altmanFinale    (pretend this is not here)

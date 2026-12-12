@@ -235,7 +235,8 @@ message13 = [
 ]
 
 message14 = [
-    'next Part Comin soon'
+    'They Both Died',
+    'But the Army of thousands remain'
 ]
 
 currentMessage = message1[0]
@@ -334,7 +335,7 @@ while Running:
                     hostility = True
                     lilOrcsSpawn = False
                 if currentSection == 'Message14' and messageIndex > len(message14) -1:
-                    messageIndex - 0
+                    messageIndex = 0
                     Running = False
 
 

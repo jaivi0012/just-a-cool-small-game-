@@ -1,0 +1,102 @@
+import pygame
+import math
+
+class evilCat:
+    # cat has only one rule. 
+    # cat only attacks a enemy once never twice
+    def __init__(self, ox, oy , health , speed, hostility):
+
+        self.ox = ox
+        self.oy = oy
+        self.health = health
+        self.hostility = hostility
+        self.speed = speed
+        self.width = 100
+        self.height = 100
+        self.orcVelocityX = 0
+        self.accel = 0
+        self.friction = 0.9
+        self.startX = ox
+        self.startY = oy
+        self.oldX = self.ox
+        self.nibbleDamage = 100
+        self.hasAttacked = False
+        self.catForgotThatHeAttacked = True
+        self.cooldown = 30
+        self.cooldownCounter = 0
+        self.kittyDireciton = 'Left'
+        self.image = pygame.image.load('kitty.png').convert_alpha()
+        self.imageScaled = pygame.transform.scale(self.image, (self.width, self.height))
+        self.flipped = pygame.transform.flip(self.imageScaled, True, False)
+        self.orcRect = pygame.Rect(self.ox, self.oy, self.width, self.height)
+        self.drawImage = self.imageScaled
+
+    def movement(self, player):
+        if self.hostility == True:
+            self.accel = self.speed * (1 - self.friction)
+
+            if player.x > self.ox:
+                self.orcVelocityX += self.accel
+            if player.x < self.ox:
+                self.orcVelocityX -= self.accel
+
+            self.orcVelocityX *= self.friction
+
+        if self.hostility == False:
+            pass
+
+    def smartMove(self, player):
+
+        if self.hostility == True:
+            self.accel = self.speed * (1 - self.friction)
+            playerCentre = player.x + 35
+            bossCentre = self.ox + self.width / 2
+            distance = playerCentre - bossCentre
+
+            playerInAir = player.y < 480
+            playerAbove = playerInAir and abs(distance) < 140
+
+            if playerAbove == True:
+                direction = -1 if distance > 0 else 1
+
+                if self.ox <= 10 and direction == -1:
+                    direction = 1
+                if self.ox >= 800 - self.width -10 and direction == 1:
+                    direction = -1
+                self.orcVelocityX += direction * self.accel * 2
+            else:
+                boost = 1
+                if abs(distance) < 250 and playerInAir == False:
+                    boost = 1.5
+                if distance < -10:
+                    self.orcVelocityX -= self.accel * boost
+                if distance > 10:
+                    self.orcVelocityX += self.accel * boost
+            self.orcVelocityX *= self.friction
+
+    def attack(self, player):
+        if self.hostility == True:
+            if self.hasAttacked == False:
+                if self.orcRect.colliderect(player.rect):
+                    player.health -= self.nibbleDamage
+                    self.hasAttacked = True
+                    self.catForgotThatHeAttacked = False
+                    #    :)
+    def update(self):
+        self.oldX = self.ox
+        self.ox += self.orcVelocityX
+        if self.ox > self.oldX:
+            self.kittyDireciton = 'Right'
+        if self.ox < self.oldX:
+            self.kittyDireciton = 'Left'
+        if self.hasAttacked == True:
+            self.cooldownCounter += 1
+            if self.cooldownCounter > self.cooldown:
+                self.cooldownCounter = 0
+                self.hasAttacked = False
+                self.catForgotThatHeAttacked = True
+                #     :)
+        self.orcRect.topleft = (self.ox, self.oy)
+
+    def draw(self, screen):
+        screen.blit(self.drawImage, (self.ox, self.oy))
