@@ -11,6 +11,7 @@ import backgroundLoader
 import evilCat
 import friendlySystem
 import phaseBreak
+import orcBoss
 
 pygame.init()
 pygame.mixer.init(frequency=22050, size=-16, channels=2, buffer=512)
@@ -24,6 +25,7 @@ hostility = False
 player = playerLogic.Player(0, 500)   
 Weapons = weapons.Weapons(player)
 system = friendlySystem.System(400, 250, player)
+orcBoss = orcBoss.orcBoss(450, 425, 6000, 150, 150)
 kitty = evilCat.evilCat(600, 475, 100000, 2.5, hostility)
 book = pygame.image.load('Book.png')
 bookRect = pygame.Rect( 450, 525, 35, 35)
@@ -31,6 +33,7 @@ bookD = pygame.transform.scale(book, (35, 35))
 bookDraw = True
 teleport = False
 hasTeleported = False
+orcBossSpawn = False
 kittySpawn = False
 systemSpawn = False
 isFollowing = False
@@ -184,6 +187,49 @@ message13 = [
     'System :- press L to Eat ram and summon OrcKing'
 ]
 
+message14 = [
+    'orcBoss :- thanks for helping me',
+    'orcBoss :- and where are w...',
+    'orcBoss :- what is all this',
+    'orcBoss :- is this the ram that was stolen ?',
+    'orcBoss :- u worked really hard to get this',
+    'orcBoss :- but this isnt nearly as much',
+    'orcBoss :- the amount stolen was way more than this',
+    'orcBoss :- but it will last us some time',
+    'orcBoss :- enouh time for us to make more',
+    'orcBoss :- u have done a good job little one',
+    'orcBoss :- u will be rewarded for this',
+    'orcBoss :- for now ill work on getting this back',
+    'orcBoss :- u can go to the surface for now',
+    'orcBoss :- ill make u a portal to my castle',
+    'orcBoss :- just wait up there for some mins'
+]
+
+message15 = [
+    'System :- you cant get back up there can u?',
+    'System :- i wonder what u will do ',
+    'System :- wait',
+    'System :- i think i see someone coming down',
+    'System :- looks like a cat',
+    'System :- i think i recognise this cat',
+    'System :- yea i recognise this cat for sure',
+    'System :- its the one and only EvilCat',
+    'System :- this cat is verystrong',
+    'System :- fight with this cat is not Recommended',
+    'System :- we should try to resolve this peacefully',
+    'System :- trust me you dont wanna fight this cat',
+    'System :- we need to try and negotiate',
+    'System :- try to avoid fight at all cost'
+]
+
+message16 = [
+    'evilCat :- hello',
+    'System :- hi why have u come to a place like this',
+    'evilCat :- i have come here for the book',
+    'evilCat :- the one which belonged to ramAltman',
+    'next part coming soon'
+]
+
 currentMessage = message1[0]
 while Running:
     events = None
@@ -265,6 +311,16 @@ while Running:
                     dialogue = False
                     movement = True
                     currentSection = 'Message14'
+                if currentSection == 'Message14' and messageIndex > len(message14) -1:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    currentSection = 'Message15'
+                if currentSection == 'Message15' and messageIndex > len(message15) -1:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    currentSection = 'Message16'
             if movement == True:                  
                 if event.key == pygame.K_SPACE:
                     player.jump()  
@@ -287,6 +343,11 @@ while Running:
                         backgroundState = 'New14'
                         player.x = 750
                         system.x = 900
+
+                if event.key == pygame.K_l and orcBossSpawn == False and backgroundState == 'New14':
+                    if currentSection == 'Message14':
+                        orcBossSpawn = True
+                        dialogue = True
         
     screen.fill((0, 0, 0))
 
@@ -318,6 +379,10 @@ while Running:
         currentMessage = message12[messageIndex]
     if dialogue == True and currentSection == 'Message13':
         currentMessage = message13[messageIndex]
+    if dialogue == True and currentSection == 'Message14':
+        currentMessage = message14[messageIndex]
+    if dialogue == True and currentSection == 'Message15':
+        CurrentMessage = message15[messageIndex]
     print(backgroundState)
     print(player.x, player.y)
     print(currentSection)
@@ -592,6 +657,9 @@ while Running:
         kitty.attack(player)
         kitty.draw(screen)
 
+    if backgroundState != 'New14':
+        orcBossSpawn = False
+
     if systemSpawn == True:
         system.follow(following)
         if systemhasappeared == False:
@@ -614,6 +682,10 @@ while Running:
     bg.collision(backgroundState, player)
     player.playerDisplay(screen)
     Weapons.draw(screen, player)
+
+    if orcBossSpawn == True:
+        orcBoss.update()
+        orcBoss.draw(screen)
     
    # pygame.draw.rect(screen, (0, 255, 0), doorRect, 2)
    # pygame.draw.rect(screen, (0, 255, 0), bookRect, 2)
