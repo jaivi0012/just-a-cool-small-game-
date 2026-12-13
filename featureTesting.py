@@ -133,7 +133,7 @@ while Running:
         kitty.update()
         kitty.draw(screen)
 
-    system.follow()
+    system.follow(True)
     system.update()
     system.draw(screen)
 

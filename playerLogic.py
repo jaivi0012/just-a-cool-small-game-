@@ -76,6 +76,8 @@ class Player:
             self.under = True
         elif self.x > 46 and self.x < 110 and self.y >= 500 and backgroundState == 'Castle3':
             self.under = True
+        elif self.x > 620 and self.x < 800 and self.y >= 500 and backgroundState == 'New11':
+            self.under = True
         else:
             self.under = False
             

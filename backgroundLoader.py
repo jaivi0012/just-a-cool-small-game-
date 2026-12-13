@@ -39,7 +39,20 @@ class background:
         self.school3 = pygame.image.load('backgroundImg/school3.png').convert()
         self.school4 = pygame.image.load('backgroundImg/school4.png').convert()
         self.school5 = pygame.image.load('backgroundImg/school5.png').convert()
-        
+        self.new1 = pygame.image.load('backgroundImg/new1.png').convert()
+        self.new2 = pygame.image.load('backgroundImg/new2.png').convert()
+        self.new3 = pygame.image.load('backgroundImg/new3.png').convert()
+        self.new4 = pygame.image.load('backgroundImg/new4.png').convert()
+        self.new5 = pygame.image.load('backgroundImg/new5.png').convert()
+        self.new6 = pygame.image.load('backgroundImg/new6.png').convert()
+        self.new7 = pygame.image.load('backgroundImg/new7.png').convert()
+        self.new8 = pygame.image.load('backgroundImg/new8.png').convert()
+        self.new9 = pygame.image.load('backgroundImg/new9.png').convert()
+        self.new10 = pygame.image.load('backgroundImg/new10.png').convert()
+        self.new11 = pygame.image.load('backgroundImg/new11.png').convert()
+        self.new12 = pygame.image.load('backgroundImg/new12.png').convert()
+        self.new13 = pygame.image.load('backgroundImg/new13.png').convert()
+        self.new14 = pygame.image.load('backgroundImg/new14.png').convert()
     def draw(self, screen, currentBackgroundReq):
         currentBack = None
         if currentBackgroundReq == 'back1':
@@ -125,6 +138,34 @@ class background:
             currentBack = self.school4
         if currentBackgroundReq == 'School5':
             currentBack = self.school5
+        if currentBackgroundReq == 'New1':
+            currentBack = self.new1
+        if currentBackgroundReq == 'New2':
+            currentBack = self.new2
+        if currentBackgroundReq == 'New3':
+            currentBack = self.new3
+        if currentBackgroundReq == 'New4':
+            currentBack = self.new4
+        if currentBackgroundReq == 'New5':
+            currentBack = self.new5
+        if currentBackgroundReq == 'New6':
+            currentBack = self.new6
+        if currentBackgroundReq == 'New7':
+            currentBack = self.new7
+        if currentBackgroundReq == 'New8':
+            currentBack = self.new8
+        if currentBackgroundReq == 'New9':
+            currentBack = self.new9
+        if currentBackgroundReq == 'New10':
+            currentBack = self.new10
+        if currentBackgroundReq == 'New11':
+            currentBack = self.new11
+        if currentBackgroundReq == 'New12':
+            currentBack = self.new12
+        if currentBackgroundReq == 'New13':
+            currentBack = self.new13
+        if currentBackgroundReq == 'New14':
+            currentBack = self.new14
          
         screen.blit(currentBack, (0, 0))
 

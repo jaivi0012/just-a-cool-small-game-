@@ -1,0 +1,627 @@
+import pygame
+import sys, os
+
+if hasattr(sys, '_MEIPASS'):
+    os.chdir(sys._MEIPASS)
+else:
+    os.chdir(os.path.dirname(os.path.abspath(__file__)))
+import playerLogic
+import weapons
+import backgroundLoader
+import evilCat
+import friendlySystem
+import phaseBreak
+
+pygame.init()
+pygame.mixer.init(frequency=22050, size=-16, channels=2, buffer=512)
+pygame.mixer.set_num_channels(100000)
+screen = pygame.display.set_mode((800, 600))
+clock = pygame.time.Clock()
+bg = backgroundLoader.background()
+tp = phaseBreak.teleport(400, 250)
+backgroundDraw = None
+hostility = False
+player = playerLogic.Player(0, 500)   
+Weapons = weapons.Weapons(player)
+system = friendlySystem.System(400, 250, player)
+kitty = evilCat.evilCat(600, 475, 100000, 2.5, hostility)
+book = pygame.image.load('Book.png')
+bookRect = pygame.Rect( 450, 525, 35, 35)
+bookD = pygame.transform.scale(book, (35, 35))
+bookDraw = True
+teleport = False
+hasTeleported = False
+kittySpawn = False
+systemSpawn = False
+isFollowing = False
+systemhasappeared = False
+following = False
+Running = True
+stabby = True
+orc_List = []
+Dead = False
+lunge = True
+attack = False
+lungeCounter = 0
+tpCounter = 0
+thinkingCounter = 0
+change = False
+dialogue = True
+orbital = True
+downwardLunge = True
+stab = True
+stabbyCounter = 0
+movement = True
+backgroundState = 'School5'
+gameFont = pygame.font.Font(None, 36)
+currentSection = 'Message1'
+doorRect = pygame.Rect(138, 380, 100, 150)
+text = None
+maceCounter = 0
+dialogueBox = pygame.image.load('dialogueBox.png').convert_alpha()
+castleMusic = False
+messageIndex = 0
+message1 = [
+    'System :- They are Both Dead',
+    'System :- i cant belive they just died like that',
+    'System :- and they left the bot army behind',
+    'System :- army with thousands of bots',
+    'System :- if someone evil got acess to that army',
+    'System :- then we will have a big threat',
+    'System :- we will destroy the army',
+    'System :- but first look over there',
+    'System :- RamAltman dropped a book when he died',
+    'System :- go grab it',
+    'System :- lets see what it has in it',
+    'System :- ill read it for u and translate',
+    'System :- cuz may not understand the language',
+]
+
+message2 = [
+    'System :- let me appear in my physical form',
+    'System :- lets see what secrets are in it'
+]
+
+message3 = [
+    'System :- ok i have appeared',
+    'System :- now go to that book',
+    'System :- ill read it to u'
+]
+
+message4 = [
+    'System :- i found some intresting things in it',
+    'System :- first of all ',
+    'System :- it has the location of the ramStash',
+    'System :- the place where all the ram is stored',
+    'System :- that place is refered to as THE TOMB',
+    'System :- other thing i found is a ability',
+    'System :- there is a way',
+    'System :- for you to get his ramshower ability',
+    'System :- we will swap the ram with something else',
+    'System :- like a fireball',
+    'System :- lets go to THE TOMB first',
+    'System :- get the ram',
+    'System :- help the orc Kingdom',
+    'System :- get out of the school first',
+    'System :- go Right'
+]
+
+message5 = [
+    'System :- now that we are out of the school',
+    'System :- lets go find that TOMB',
+    'System :- THE TOMB with all the ram',
+    'System :- according to the book',
+    'System :- we have to travel right',
+    'System :- it says that',
+    'System :- if we see a old cherry blossum tree',
+    'System :- that means we are on the right path'
+]
+
+message6 = [
+    'System :- here is the old tree',
+    'System :- we are on the correct path',
+    'System :- keep movin'
+]
+
+message7 = [
+    'System :- this is bad ',
+    'System :- this lake looks impossible to swim across',
+    'System :- how will we reach the other side',
+    'System :- lets try to think of something '
+]
+
+message8 = [
+    'System :- i figured it out',
+    'System :- i will just telelport you to the other side',
+    'System :- hold on tight imma initiate'
+]
+
+spell = [
+    'SDEFEW CAT AFSG CASEOH ASDVS',
+    'DFAS PASA ASDCX WOOF AEFSVSD',
+    'FORBIDDEN TECHNIQUE',
+    'PHASE BREAK'
+]
+
+message9 = [
+    'System :- according to the book it shuld be near',
+    'System :- hmm where could it be'
+]
+
+message10 = [
+    'System :- that rock seems odd',
+    'System :- maybe there is a entrance under it',
+    'System :- according to th book its underground',
+    'System :- imma just move it'
+]
+
+message11 = [
+    'System :- look there it is the enterance',
+    'System :- we finally found it',
+    'System :- better go inside quickly'
+]
+
+message12 = [
+    'System :- enter that door its probbly inside',
+    '(PRESS G WHILE BEING ON THE DOOR TO ENTER)'
+]
+
+message13 = [
+    'System :- look there it is all the ram',
+    'System :- the ram shortage is over',
+    'System :- i cant belive we found it ',
+    'System :- these two giant crates have ram chips',
+    'System :- millions of tiny ram chips',
+    'System :- lets get it back to the city',
+    'System :- wut we cant lift all that ',
+    'System :- i got a idea',
+    'System :- summon your friend orcKing',
+    'System :- remember the ram u have?',
+    'System :- the one u got after',
+    'System :- defeating ramAltman for the first time',
+    'System :- yea eat it now',
+    'System :- summon him he can get all this ram back',
+    'System :- press L to Eat ram and summon OrcKing'
+]
+
+currentMessage = message1[0]
+while Running:
+    events = None
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            Running = False
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_LCTRL and dialogue == True:
+                messageIndex += 1
+                if currentSection == 'Message1' and messageIndex > len(message1) -1:
+                    messageIndex = 0
+                   # dialogue = False
+                   # movement = True
+                    currentSection = 'Message2'
+                if currentSection == 'Message2' and messageIndex > len(message2) -1:
+                    messageIndex = 0
+                    dialogue = False
+                   # movement = True
+                    systemSpawn = True
+                    currentSection = 'Message3'
+                if currentSection == 'Message3' and messageIndex > len(message3) -1:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    currentSection = 'Message4'
+                if currentSection == 'Message4' and messageIndex > len(message4) -1:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    currentSection = 'Message5'
+                if currentSection == 'Message5' and messageIndex > len(message5) -1:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    currentSection = 'Message6'
+                if currentSection == 'Message6' and messageIndex > len(message6) -1:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    currentSection = 'Message7'
+                if currentSection == 'Message7' and messageIndex > len(message7) -1:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    currentSection = 'Message8'
+                if currentSection == 'Message8' and messageIndex > len(message8) -1:
+                    messageIndex = 0
+                   # dialogue = False
+                    movement = True
+                    currentSection = 'Spell'
+                if currentSection == 'Spell' and messageIndex > len(spell) -1:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    currentSection = 'Message9'
+                if currentSection == 'Message9' and messageIndex > len(message9) -1:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    currentSection = 'Message10'
+                if currentSection == 'Message10' and messageIndex > len(message10) -1:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    backgroundState = 'New11'
+                    currentSection = 'Message11'
+                if currentSection == 'Message11' and messageIndex > len(message11) -1:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    currentSection = 'Message12'
+                if currentSection == 'Message12' and messageIndex > len(message12) -1:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    currentSection = 'Message13'
+                if currentSection == 'Message13' and messageIndex > len(message13) -1:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    currentSection = 'Message14'
+            if movement == True:                  
+                if event.key == pygame.K_SPACE:
+                    player.jump()  
+                if event.key == pygame.K_a:
+                    lunge = True
+                    attack = True
+                if event.key == pygame.K_d and maceCounter == 0:
+                    Weapons.maceU = True
+                if stab == True:
+                    if event.key == pygame.K_w and stabby == False:
+                        Weapons.stabShot(orc_List, player)
+                        stabby = True
+
+                if event.key == pygame.K_e and downwardLunge == True and player.y < 500:
+                    Weapons.downwardLunge(player)
+                    downwardLunge = False
+
+                if event.key == pygame.K_g:
+                    if player.playerRect.colliderect(doorRect) and backgroundState == 'New13':
+                        backgroundState = 'New14'
+                        player.x = 750
+                        system.x = 900
+        
+    screen.fill((0, 0, 0))
+
+    if dialogue == True and currentSection == 'Message1':
+        currentMessage = message1[messageIndex]
+    if dialogue == True and currentSection == 'Message2':
+        currentMessage = message2[messageIndex]
+    if dialogue == True and currentSection == 'Message3':
+        currentMessage = message3[messageIndex]
+    if dialogue == True and currentSection == 'Message4':
+        currentMessage = message4[messageIndex]
+    if dialogue == True and currentSection == 'Message5':
+        currentMessage = message5[messageIndex]
+    if dialogue == True and currentSection == 'Message6':
+        currentMessage = message6[messageIndex]
+    if dialogue == True and currentSection == 'Message7':
+        currentMessage = message7[messageIndex]
+    if dialogue == True and currentSection == 'Message8':
+        currentMessage = message8[messageIndex]
+    if dialogue == True and currentSection == 'Spell':
+        currentMessage = spell[messageIndex]
+    if dialogue == True and currentSection == 'Message9':
+        currentMessage = message9[messageIndex]
+    if dialogue == True and currentSection == 'Message10':
+        currentMessage = message10[messageIndex]
+    if dialogue == True and currentSection == 'Message11':
+        currentMessage = message11[messageIndex]
+    if dialogue == True and currentSection == 'Message12':
+        currentMessage = message12[messageIndex]
+    if dialogue == True and currentSection == 'Message13':
+        currentMessage = message13[messageIndex]
+    print(backgroundState)
+    print(player.x, player.y)
+    print(currentSection)
+
+    if backgroundState == 'School5':
+        if bookDraw == False:
+            if player.x < 0:
+                player.x = 0
+            if player.x > 750:
+                backgroundState = 'School4'
+                player.x = 0
+                system.x = -100
+        if bookDraw == True:
+            if player.x < 0:
+                player.x = 0
+            if player.x > 750:
+                player.x = 750
+    if backgroundState == 'School5':
+        if player.x < 0:
+            backgroundState = 'School4'
+            player.x = 750
+            system.x = 900
+        if player.x > 750:
+            backgroundState = 'School3'
+            player.x = 0
+            system.x = -100
+    if backgroundState == 'School4':
+        if player.x < 0:
+            backgroundState = 'School5'
+            player.x = 750
+            system.x = 900
+        if player.x > 750:
+            backgroundState = 'School3'
+            player.x = 640
+            system.x = 750
+    if backgroundState == 'School3':
+        if player.x < 0:
+            backgroundState = 'School2'
+            player.x = 440
+            system.x = 400
+        if player.x > 750:
+            player.x = 750
+    if backgroundState == 'School2':
+        if currentSection == 'Message5' and dialogue == False:
+            dialogue = True
+        if player.x < 0:
+            player.x = 0
+        if player.x > 750:
+            backgroundState = 'New1'
+            player.x = 0
+            system.x = -100
+    if backgroundState == 'New1':
+        if currentSection == 'Message6':
+            dialogue = True
+        if player.x < 0:
+            backgroundState = 'School2'
+            player.x = 750
+            system.x = 900
+        if player.x > 750:
+            backgroundState = 'New2'
+            player.x = 0
+            system.x = -100
+    if backgroundState == 'New2':
+        if player.x < 0:
+            backgroundState = 'New1'
+            player.x = 750
+            system.x = 900
+        if player.x > 750:
+            backgroundState = 'New3'
+            player.x = 0
+            system.x = -100
+    if backgroundState == 'New3':
+        if player.x < 0:
+            backgroundState = 'New2'
+            player.x = 750
+            system.x = 900
+        if player.x > 750:
+            backgroundState = 'New4'
+            player.x = 0
+            system.x = -100
+    if backgroundState == 'New4':
+        if currentSection == 'Message7' and dialogue == False:
+            dialogue = True
+        if player.x < 0:
+            backgroundState = 'New3'
+            player.x = 750
+            system.x = 900
+        if player.x > 432:
+            player.x = 432
+    if backgroundState == 'New5':
+        if player.x < 342:
+            player.x = 342
+        if player.x > 750:
+            backgroundState = 'New6'
+            player.x = 0
+            system.x = -100
+    if backgroundState == 'New6':
+        if player.x < 0:
+            backgroundState = 'New5'
+            player.x = 750
+            system.x = 900
+        if player.x > 750:
+            backgroundState = 'New7'
+            player.x = 0
+            system.x = -100
+    if backgroundState == 'New7':
+        if player.x < 0:
+            backgroundState = 'New6'
+            player.x = 750
+            system.x = 900
+        if player.x > 750:
+            backgroundState = 'New8'
+            player.x = 0
+            system.x = -100
+    if backgroundState == 'New8':
+        if player.x < 0:
+            backgroundState = 'New7'
+            player.x = 750
+            system.x = 900
+        if player.x > 750:
+            backgroundState = 'New9'
+            player.x = 0
+            system.x = -100
+    if backgroundState == 'New9':
+        if player.x < 0:
+            backgroundState = 'New8'
+            player.x = 750
+            system.x = 900
+        if player.x > 750:
+            backgroundState = 'New10'
+            player.x = 0
+            system.x = -100
+    if backgroundState == 'New10':
+        if currentSection == 'Message9' and dialogue == False:
+            dialogue = True
+        if currentSection == 'Message10' and dialogue == False:
+            thinkingCounter += 1
+            if thinkingCounter > 75:
+                thinkingCounter = 0
+                dialogue = True
+        if player.x < 0:
+            backgroundState = 'New9'
+            player.x = 750
+            system.x = 900
+        if player.x > 750:
+            player.x = 750
+    if backgroundState == 'New11':
+        if currentSection == 'Message11' and dialogue == False:
+            dialogue = True
+        if player.x < 0:
+            player.x = 0
+        if player.x > 750:
+            player.x = 750
+        if player.y > 680:
+            backgroundState = 'New12'
+            player.y = 0
+            system.y = 0
+    if backgroundState == 'New12':
+        if player.x < 0:
+            backgroundState = 'New13'
+            player.x = 750
+            system.x = 900
+        if player.x > 750:
+            player.x= 750
+    if backgroundState == 'New13':
+        if currentSection == 'Message12' and dialogue == False:
+            dialogue = True
+        if player.x < 0:
+            player.x = 0
+        if player.x > 750:
+            backgroundState = 'New12'
+            player.x = 0
+            system.x = -100
+    if backgroundState == 'New14':
+        if currentSection == 'Message13' and dialogue == False:
+            dialogue = True
+        if player.x < 0:
+            player.x = 0
+        if player.x > 750: 
+            backgroundState = 'New13'
+            player.x = 200
+            system.x = 150
+    if stabby == True:
+        stabbyCounter += 1
+        if stabbyCounter > 25:
+            stabby = False
+            stabbyCounter = 0
+    if Weapons.maceU == True:
+        Weapons.mace(orc_List, player)
+        maceCounter += 1
+        downwardLunge = True
+        if maceCounter >= 13 or Weapons.maceU == False: 
+            Weapons.maceU = False
+            maceCounter = 0
+
+    if currentSection == 'Message9' and hasTeleported == False:
+        teleport = True
+        hasTeleported = True
+
+    if currentSection == 'Message8':
+        thinkingCounter += 1
+        if thinkingCounter > 75:
+            thinkingCounter = 0
+            dialogue = True
+
+    key = pygame.key.get_pressed()
+    text = gameFont.render(f"Health: {player.health}", True, (255, 255, 255))
+
+    backgroundDraw = bg.draw(screen, backgroundState)
+
+    if movement == True:
+        player.move(key, backgroundState)
+        player.playerDirection(key)
+
+    if player.health <= 0:
+        Dead = True
+
+    if Dead == True:
+        pass
+
+    Weapons.update(player, orc_List)
+    if dialogue == True:
+            movement = False
+        
+    if lunge == True and attack == True:
+        lunge = False
+        lungeCounter = 0
+        Weapons.spear(player)  
+
+    if lunge == False:
+        lungeCounter += 1
+        Power = 20  
+        
+        if player.Direction == 'Right':
+            player.x += Power
+        if player.Direction == 'Left':
+            player.x -= Power
+
+    if lungeCounter >= 4:
+        lunge = True
+        lungeCounter = 0
+        attack = False
+
+    if teleport == True:
+        dt = clock.tick(60) / 1000.0
+        tp.update()
+        tp.liftplayer(player)
+        tp.animation(screen, dt)
+        tp.fade_out(screen, dt)
+
+    if tp.fading_out and teleport == True:
+        backgroundState = 'New5'
+    
+    if tp.animation_done and teleport == True:
+        tpCounter += 1
+        # print(tpCounter)
+
+    if tpCounter >= 150:
+        tpCounter = 0 
+        teleport = False
+
+    player.playerUpdate()
+    if movement == True:
+        if orbital == True:
+            if key[pygame.K_s] and Weapons.orbitalStarted != True:
+                Weapons.rod()
+            if key[pygame.K_q]:
+                Weapons.stabShot(orc_List, player)
+    if kittySpawn == True:
+        kitty.smartMove(player)
+        kitty.update()
+        kitty.attack(player)
+        kitty.draw(screen)
+
+    if systemSpawn == True:
+        system.follow(following)
+        if systemhasappeared == False:
+            system.startAppear()
+            systemhasappeared = True
+        if system.appearing == False and isFollowing == False:
+            following = True
+            dialogue = True
+            isFollowing = True
+        system.update()
+        system.draw(screen)
+
+    if bookDraw == True:
+        screen.blit(bookD, (450, 525))
+
+        if player.playerRect.colliderect(bookRect):
+            bookDraw = False
+            dialogue = True
+
+    bg.collision(backgroundState, player)
+    player.playerDisplay(screen)
+    Weapons.draw(screen, player)
+    
+   # pygame.draw.rect(screen, (0, 255, 0), doorRect, 2)
+   # pygame.draw.rect(screen, (0, 255, 0), bookRect, 2)
+
+    if dialogue == True:
+            screen.blit(dialogueBox, (50, 510))
+            textSurface = gameFont.render(currentMessage, True, (255, 255, 255))
+            screen.blit(textSurface, (80, 535))
+    screen.blit(text, (20, 20))
+    pygame.display.flip()  
+    clock.tick(60)
