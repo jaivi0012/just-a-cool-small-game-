@@ -219,7 +219,8 @@ message15 = [
     'System :- we should try to resolve this peacefully',
     'System :- trust me you dont wanna fight this cat',
     'System :- we need to try and negotiate',
-    'System :- try to avoid fight at all cost'
+    'System :- try to avoid fight at all cost',
+    'Fight Coming Soon'
 ]
 
 message16 = [
@@ -382,7 +383,7 @@ while Running:
     if dialogue == True and currentSection == 'Message14':
         currentMessage = message14[messageIndex]
     if dialogue == True and currentSection == 'Message15':
-        CurrentMessage = message15[messageIndex]
+        currentMessage = message15[messageIndex]
     print(backgroundState)
     print(player.x, player.y)
     print(currentSection)
@@ -541,6 +542,8 @@ while Running:
             player.y = 0
             system.y = 0
     if backgroundState == 'New12':
+        if currentSection == 'Message15' and dialogue == False:
+            dialogue = True
         if player.x < 0:
             backgroundState = 'New13'
             player.x = 750
@@ -689,6 +692,9 @@ while Running:
     
    # pygame.draw.rect(screen, (0, 255, 0), doorRect, 2)
    # pygame.draw.rect(screen, (0, 255, 0), bookRect, 2)
+
+    if currentSection == 'Message16':
+        Running = False
 
     if dialogue == True:
             screen.blit(dialogueBox, (50, 510))
