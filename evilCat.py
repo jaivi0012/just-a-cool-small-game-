@@ -13,6 +13,14 @@ class evilCat:
         self.speed = speed
         self.width = 100
         self.height = 100
+        self.petLimit = 50
+        self.baseHeight = 100
+        self.petSpeed = 10
+        self.petIndex = 0
+        self.petVar = 1
+        self.petDown = False
+        self.petHasGoneDown = False
+        self.petting = False
         self.orcVelocityX = 0
         self.accel = 0
         self.friction = 0.9
@@ -25,10 +33,20 @@ class evilCat:
         self.cooldown = 30
         self.cooldownCounter = 0
         self.kittyDireciton = 'Left'
+        self.patSound1 = pygame.mixer.Sound('Sounds/pat1.wav')
+        self.patSound2 = pygame.mixer.Sound('Sounds/pat2.wav')
+        self.patSound3 = pygame.mixer.Sound('Sounds/pat3.wav')
+        self.patSound1.set_volume(0.7)
+        self.patSound2.set_volume(0.7)
+        self.patSound3.set_volume(0.7)
+        self.SoundPlay = 0
         self.image = pygame.image.load('kitty.png').convert_alpha()
         self.imageScaled = pygame.transform.scale(self.image, (self.width, self.height))
         self.flipped = pygame.transform.flip(self.imageScaled, True, False)
         self.orcRect = pygame.Rect(self.ox, self.oy, self.width, self.height)
+        self.petRect = pygame.Rect(self.ox, self.oy, self.width + 40, self.height -15)
+        self.patImg = pygame.image.load('pat.png').convert_alpha()
+        self.patScaled = pygame.transform.scale(self.patImg, (80, 80))
         self.drawImage = self.imageScaled
 
     def movement(self, player):
@@ -74,6 +92,20 @@ class evilCat:
                     self.orcVelocityX += self.accel * boost
             self.orcVelocityX *= self.friction
 
+    def pet(self):
+        if not self.petting:
+            self.petting = True
+            self.petDown = True
+            if self.SoundPlay == 0:
+                self.patSound1.play()
+            if self.SoundPlay == 1:
+                self.patSound2.play()
+            if self.SoundPlay == 2:
+                self.patSound3.play()
+            self.SoundPlay += 1
+            if self.SoundPlay > 2:
+                self.SoundPlay = 0
+            
     def attack(self, player):
         if self.hostility == True:
             if self.hasAttacked == False:
@@ -96,7 +128,30 @@ class evilCat:
                 self.hasAttacked = False
                 self.catForgotThatHeAttacked = True
                 #     :)
+
+        if self.petting:
+            if self.petDown:
+                self.height -= self.petSpeed
+                if self.height <= self.petLimit:
+                    self.height = self.petLimit
+                    self.petDown = False
+            else:
+                self.height += self.petSpeed
+                if self.height >= self.baseHeight:
+                    self.height = self.baseHeight
+                    self.petting = False
+
+
+        baseImg = self.flipped if self.kittyDireciton == 'Right' else self.imageScaled
+        self.drawImage = pygame.transform.scale(baseImg, (self.width, int(self.height)))
+
         self.orcRect.topleft = (self.ox, self.oy)
+        self.petRect.center = (self.ox + (self.width / 2) + 3, self.oy + (self.height / 2))
 
     def draw(self, screen):
-        screen.blit(self.drawImage, (self.ox, self.oy))
+        drawY = self.oy + (self.baseHeight - self.height)
+        screen.blit(self.drawImage, (self.ox, drawY))
+        if self.petting:
+            patRect = self.patScaled.get_rect(midbottom=(self.ox + self.width / 2, drawY + 15))
+            screen.blit(self.patScaled, patRect)
+       # pygame.draw.rect(screen, (0, 255, 0), self.petRect, 2)

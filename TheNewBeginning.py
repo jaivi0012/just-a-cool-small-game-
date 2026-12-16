@@ -219,16 +219,33 @@ message15 = [
     'System :- we should try to resolve this peacefully',
     'System :- trust me you dont wanna fight this cat',
     'System :- we need to try and negotiate',
-    'System :- try to avoid fight at all cost',
-    'Fight Coming Soon'
+    'System :- try to avoid fight at all cost'
 ]
 
 message16 = [
-    'evilCat :- hello',
+    'evilCat :- MEow',
     'System :- hi why have u come to a place like this',
-    'evilCat :- i have come here for the book',
-    'evilCat :- the one which belonged to ramAltman',
-    'next part coming soon'
+    'evilCat :- purr mrrp meow',
+    'evilCat :- meoow meoow mrrp meow',
+    'System :- this cat is verypowrful',
+    'System :- even i cant understand him',
+    'System :- he myst be asking for something',
+    'System :- what can we do? what does it need?',
+    'Objective :- go near cat press P to Pet'
+]
+
+message17 = [
+    'evilCat :- purr purr (HAppy cAt)',
+    'System :- ...',
+    'System :- u just petted the cat',
+    'System :- well its a cat orc it wants pets',
+    'System :- but u petted the evil cat and ur still alive',
+    'System :- or maybe im stupid and its a normal cat',
+    'System :- the poor cat just wanted to get pets',
+    'System :- lets take it along with us ',
+    'System :- it will just sufferin this world if left alone',
+    'System :- kitty come with us',
+    'Kitty :- meow'
 ]
 
 currentMessage = message1[0]
@@ -321,7 +338,18 @@ while Running:
                     messageIndex = 0
                     dialogue = False
                     movement = True
+                    kittySpawn = True
                     currentSection = 'Message16'
+                if currentSection == 'Message16' and messageIndex > len(message16) -1:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    currentSection = 'Message17'
+                if currentSection == 'Message17' and messageIndex > len(message17) -1:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    currentSection = 'Message18'
             if movement == True:                  
                 if event.key == pygame.K_SPACE:
                     player.jump()  
@@ -349,7 +377,14 @@ while Running:
                     if currentSection == 'Message14':
                         orcBossSpawn = True
                         dialogue = True
-        
+
+                if event.key == pygame.K_p and kitty.petting == False:
+                    if player.playerRect.colliderect(kitty.petRect):
+                        kitty.pet()
+                        if currentSection == 'Message17' and dialogue == False:
+                            dialogue = True
+                       # print('Pettingggg')
+
     screen.fill((0, 0, 0))
 
     if dialogue == True and currentSection == 'Message1':
@@ -384,6 +419,10 @@ while Running:
         currentMessage = message14[messageIndex]
     if dialogue == True and currentSection == 'Message15':
         currentMessage = message15[messageIndex]
+    if dialogue == True and currentSection == 'Message16':
+        currentMessage = message16[messageIndex]
+    if dialogue == True and currentSection == 'Message17':
+        currentMessage = message17[messageIndex]
     print(backgroundState)
     print(player.x, player.y)
     print(currentSection)
@@ -655,9 +694,11 @@ while Running:
             if key[pygame.K_q]:
                 Weapons.stabShot(orc_List, player)
     if kittySpawn == True:
-        kitty.smartMove(player)
+        if currentSection == 'Message16' and dialogue == False:
+            dialogue = True
+       # kitty.smartMove(player)
         kitty.update()
-        kitty.attack(player)
+       # kitty.attack(player)
         kitty.draw(screen)
 
     if backgroundState != 'New14':
@@ -693,7 +734,7 @@ while Running:
    # pygame.draw.rect(screen, (0, 255, 0), doorRect, 2)
    # pygame.draw.rect(screen, (0, 255, 0), bookRect, 2)
 
-    if currentSection == 'Message16':
+    if currentSection == 'End':
         Running = False
 
     if dialogue == True:

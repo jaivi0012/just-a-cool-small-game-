@@ -72,6 +72,10 @@ while Running:
                 if event.key == pygame.K_e and downwardLunge == True and player.y < 500:
                     Weapons.downwardLunge(player)
                     downwardLunge = False
+                if event.key == pygame.K_p and kitty.petting == False:
+                    if player.playerRect.colliderect(kitty.petRect):
+                        kitty.pet()
+                        print('Pettingggg')
         
     screen.fill((0, 0, 0))
 
@@ -128,11 +132,6 @@ while Running:
         lungeCounter = 0
         attack = False
 
-    if kittySpawn == True:
-        kitty.smartMove(player)
-        kitty.update()
-        kitty.draw(screen)
-
     system.follow(True)
     system.update()
     system.draw(screen)
@@ -150,7 +149,7 @@ while Running:
     Weapons.draw(screen, player)
 
     if kittySpawn == True:
-            kitty.smartMove(player)
+           # kitty.smartMove(player)
             kitty.update()
             kitty.draw(screen)
     
