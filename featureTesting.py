@@ -150,6 +150,7 @@ while Running:
 
     if kittySpawn == True:
            # kitty.smartMove(player)
+            kitty.follow(True, player)
             kitty.update()
             kitty.draw(screen)
     

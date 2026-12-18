@@ -12,6 +12,7 @@ import evilCat
 import friendlySystem
 import phaseBreak
 import orcBoss
+import AiEnemy
 
 pygame.init()
 pygame.mixer.init(frequency=22050, size=-16, channels=2, buffer=512)
@@ -30,10 +31,37 @@ kitty = evilCat.evilCat(600, 475, 100000, 2.5, hostility)
 book = pygame.image.load('Book.png')
 bookRect = pygame.Rect( 450, 525, 35, 35)
 bookD = pygame.transform.scale(book, (35, 35))
+aiHeight = 200
+aiWidth = 140
+aiY = 460
+aiConfigs = [
+    (50, 2.5),  (500, 2.7), (30, 2.2),  (300, 3.5), (400, 1.5),
+    (100, 2.4), (507, 2.3), (150, 1.1), (600, 2.1), (700, 2.9),
+    (750, 1.9), (244, 3.5), (124, 3.4), (470, 3.1), (290, 2.0),
+    (550, 1.8), (215, 1.6), (703, 2.4), (740, 1.4), (660, 4.0),
+]
+
+allAi = []
+aiSpawns = []
+for x, speed in aiConfigs:
+    allAi.append(AiEnemy.AiEnemy(x, aiY, aiWidth, aiHeight, 400, speed))
+    aiSpawns.append(False)
+
+waves = False
+endlessWaves = False
+waveAmount = 10     
+aiWaves = 0
+AiSpawnAll = False
+allDead = True
+hideAi = False
+aiHostility = True
+
 bookDraw = True
 teleport = False
 hasTeleported = False
 orcBossSpawn = False
+cantGoDown = False
+dontGoDown = False
 kittySpawn = False
 systemSpawn = False
 isFollowing = False
@@ -41,6 +69,7 @@ systemhasappeared = False
 following = False
 Running = True
 stabby = True
+assistance = True
 orc_List = []
 Dead = False
 lunge = True
@@ -58,6 +87,7 @@ movement = True
 backgroundState = 'School5'
 gameFont = pygame.font.Font(None, 36)
 currentSection = 'Message1'
+catFollowing = False
 doorRect = pygame.Rect(138, 380, 100, 150)
 text = None
 maceCounter = 0
@@ -238,7 +268,7 @@ message17 = [
     'evilCat :- purr purr (HAppy cAt)',
     'System :- ...',
     'System :- u just petted the cat',
-    'System :- well its a cat orc it wants pets',
+    'System :- well its a cat ofc it wants pets',
     'System :- but u petted the evil cat and ur still alive',
     'System :- or maybe im stupid and its a normal cat',
     'System :- the poor cat just wanted to get pets',
@@ -246,6 +276,75 @@ message17 = [
     'System :- it will just sufferin this world if left alone',
     'System :- kitty come with us',
     'Kitty :- meow'
+]
+
+message18 = [
+    'orcBoss :- what ar u guys doin here',
+    'orcBoss :- arent u supposed to be at the surface?',
+    'orcBoss :- wait thatt...',
+    'orcBoss :- IS THAT THE EVILCAT????',
+    'orcBoss :- what is that cat doing here',
+    'orcBoss :- ive heared stories',
+    'orcBoss :- they say the cat holds enormous power',
+    'orcBoss :- the cat is so powerul no one can understnd it',
+    'Kitty :- meow',
+    'orcBoss :- THE CAT SPOKE ITS THE LEGENDARY CAT',
+    'orcBoss :- QUICLY RUN OUT SAVE UR LIVES',
+    'orcBoss :- AAAAA',
+    'System :- that guy is clearly high on something',
+    'System :- its clearly just a noral cat',
+    'orcBoss :- is it really a normal cat?',
+    'System :- yea it is',
+    'System :- he even petted that cat',
+    'orcBoss :- if u petted it and it didnt hurt u',
+    'orcBoss :- then it must be a normal cat',
+    'orcBoss :- i was stressin over nothin',
+    'orcBoss :- now lets get out',
+    'orcBoss :- there is no ladder here',
+    'orcBoss :- doesnt matter i can just teleport u up'
+]
+
+message19 = [
+    'orcBoss :- ok we should go back now ',
+    'orcBoss :- to the foot of the mountain',
+    'orcBoss :- it has a portal to get back to the city',
+    'orcBoss :- lets go',
+    'aibots :- not so quick',
+    'aibots :- we will be taking revenge on u all',
+    'aibots :- u guys took our leader',
+    'aibots :- our commander',
+    'aibots :- our ram',
+    'aibots :- did u think we would just forgive like that?',
+    'aibots :- we found a new leader and upon his orders',
+    'aibots :- we shall take revenge ',
+    'aibots :- we will invade the capital city of orcs',
+    'aibots :- we will take over',
+    'aibots :- we will overpower u all ',
+    'aibots :- starting with u ',
+    'aibots :- army attack',
+    'orcBoss :- i just came back im weak right now ',
+    'orcBoss :- i cant fight right now ',
+    'orcBoss :- you will have to fight them alone',
+    '(kitty sleeping peacefully in corner)'
+]
+
+message20 = [
+    'System :- we defeated the first few waves',
+    'System :- but there is more waves',
+    'System :- we should get out of this area',
+    'System :- their army has thousands of bots',
+    'System :- this wasnt even 1 percent ot their army',
+    'System :- they are gonna attack the city soon',
+    'System :- we must prepare the orc army ',
+    'System :- its gonna be a all out war',
+    'orcBoss :- we must quickly go to the city',
+    'orcBoss :- and then to my castle',
+    'orcBoss :- then we also have to provide ram to the orcs',
+    'orcBoss :- the orcs will also be weakned like me',
+    'orcBoss :- they will need time to to return to their full strength',
+    'orcBoss :- first we shoud return and then plan',
+    'orcBoss :- and take care of any bots that we may find',
+    'Kitty woke up'
 ]
 
 currentMessage = message1[0]
@@ -349,7 +448,30 @@ while Running:
                     messageIndex = 0
                     dialogue = False
                     movement = True
+                    catFollowing = True
                     currentSection = 'Message18'
+                if currentSection == 'Message18' and messageIndex > len(message18) -1:
+                    messageIndex = 0
+                   # dialogue = False
+                    movement = True
+                    backgroundState = 'New11'
+                   # cantGoDown = True
+                    dontGoDown = True
+                    currentSection = 'Message19'
+                if currentSection == 'Message19' and messageIndex > len(message19) -1:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    waves = True
+                    kitty.ox = 0
+                    catFollowing = False
+                    currentSection = 'Message20'
+                if currentSection == 'Message20' and messageIndex > len(message20) -1:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    catFollowing = True
+                    currentSection = 'Message21'
             if movement == True:                  
                 if event.key == pygame.K_SPACE:
                     player.jump()  
@@ -384,6 +506,8 @@ while Running:
                         if currentSection == 'Message17' and dialogue == False:
                             dialogue = True
                        # print('Pettingggg')
+                if event.key == pygame.K_r and assistance == True:
+                    Weapons.assist(player)
 
     screen.fill((0, 0, 0))
 
@@ -423,190 +547,230 @@ while Running:
         currentMessage = message16[messageIndex]
     if dialogue == True and currentSection == 'Message17':
         currentMessage = message17[messageIndex]
+    if dialogue == True and currentSection == 'Message18':
+        currentMessage = message18[messageIndex]
+    if dialogue == True and currentSection == 'Message19':
+        currentMessage = message19[messageIndex]
+    if dialogue == True and currentSection == 'Message20':
+        currentMessage = message20[messageIndex]
+
     print(backgroundState)
     print(player.x, player.y)
     print(currentSection)
 
-    if backgroundState == 'School5':
-        if bookDraw == False:
+    if allDead == True and (waves == False or endlessWaves == False):
+        if backgroundState == 'School5':
+            if bookDraw == False:
+                if player.x < 0:
+                    player.x = 0
+                if player.x > 750:
+                    backgroundState = 'School4'
+                    player.x = 0
+                    system.x = -100
+                    if kittySpawn == True:
+                        kitty.ox = -100
+            if bookDraw == True:
+                if player.x < 0:
+                    player.x = 0
+                if player.x > 750:
+                    player.x = 750
+        if backgroundState == 'School5':
             if player.x < 0:
-                player.x = 0
-            if player.x > 750:
                 backgroundState = 'School4'
+                player.x = 750
+                system.x = 900
+                if kittySpawn == True:
+                    kitty.ox = 900
+            if player.x > 750:
+                backgroundState = 'School3'
                 player.x = 0
                 system.x = -100
-        if bookDraw == True:
+                if kittySpawn == True:
+                    kitty.ox = -100
+        if backgroundState == 'School4':
+            if player.x < 0:
+                backgroundState = 'School5'
+                player.x = 750
+                system.x = 900
+                if kittySpawn == True:
+                    kitty.ox = 900
+            if player.x > 750:
+                backgroundState = 'School3'
+                player.x = 640
+                system.x = 750
+        if backgroundState == 'School3':
+            if player.x < 0:
+                backgroundState = 'School2'
+                player.x = 440
+                system.x = 400
+            if player.x > 750:
+                player.x = 750
+        if backgroundState == 'School2':
+            if currentSection == 'Message5' and dialogue == False:
+                dialogue = True
             if player.x < 0:
                 player.x = 0
             if player.x > 750:
-                player.x = 750
-    if backgroundState == 'School5':
-        if player.x < 0:
-            backgroundState = 'School4'
-            player.x = 750
-            system.x = 900
-        if player.x > 750:
-            backgroundState = 'School3'
-            player.x = 0
-            system.x = -100
-    if backgroundState == 'School4':
-        if player.x < 0:
-            backgroundState = 'School5'
-            player.x = 750
-            system.x = 900
-        if player.x > 750:
-            backgroundState = 'School3'
-            player.x = 640
-            system.x = 750
-    if backgroundState == 'School3':
-        if player.x < 0:
-            backgroundState = 'School2'
-            player.x = 440
-            system.x = 400
-        if player.x > 750:
-            player.x = 750
-    if backgroundState == 'School2':
-        if currentSection == 'Message5' and dialogue == False:
-            dialogue = True
-        if player.x < 0:
-            player.x = 0
-        if player.x > 750:
-            backgroundState = 'New1'
-            player.x = 0
-            system.x = -100
-    if backgroundState == 'New1':
-        if currentSection == 'Message6':
-            dialogue = True
-        if player.x < 0:
-            backgroundState = 'School2'
-            player.x = 750
-            system.x = 900
-        if player.x > 750:
-            backgroundState = 'New2'
-            player.x = 0
-            system.x = -100
-    if backgroundState == 'New2':
-        if player.x < 0:
-            backgroundState = 'New1'
-            player.x = 750
-            system.x = 900
-        if player.x > 750:
-            backgroundState = 'New3'
-            player.x = 0
-            system.x = -100
-    if backgroundState == 'New3':
-        if player.x < 0:
-            backgroundState = 'New2'
-            player.x = 750
-            system.x = 900
-        if player.x > 750:
-            backgroundState = 'New4'
-            player.x = 0
-            system.x = -100
-    if backgroundState == 'New4':
-        if currentSection == 'Message7' and dialogue == False:
-            dialogue = True
-        if player.x < 0:
-            backgroundState = 'New3'
-            player.x = 750
-            system.x = 900
-        if player.x > 432:
-            player.x = 432
-    if backgroundState == 'New5':
-        if player.x < 342:
-            player.x = 342
-        if player.x > 750:
-            backgroundState = 'New6'
-            player.x = 0
-            system.x = -100
-    if backgroundState == 'New6':
-        if player.x < 0:
-            backgroundState = 'New5'
-            player.x = 750
-            system.x = 900
-        if player.x > 750:
-            backgroundState = 'New7'
-            player.x = 0
-            system.x = -100
-    if backgroundState == 'New7':
-        if player.x < 0:
-            backgroundState = 'New6'
-            player.x = 750
-            system.x = 900
-        if player.x > 750:
-            backgroundState = 'New8'
-            player.x = 0
-            system.x = -100
-    if backgroundState == 'New8':
-        if player.x < 0:
-            backgroundState = 'New7'
-            player.x = 750
-            system.x = 900
-        if player.x > 750:
-            backgroundState = 'New9'
-            player.x = 0
-            system.x = -100
-    if backgroundState == 'New9':
-        if player.x < 0:
-            backgroundState = 'New8'
-            player.x = 750
-            system.x = 900
-        if player.x > 750:
-            backgroundState = 'New10'
-            player.x = 0
-            system.x = -100
-    if backgroundState == 'New10':
-        if currentSection == 'Message9' and dialogue == False:
-            dialogue = True
-        if currentSection == 'Message10' and dialogue == False:
-            thinkingCounter += 1
-            if thinkingCounter > 75:
-                thinkingCounter = 0
+                backgroundState = 'New1'
+                player.x = 0
+                system.x = -100
+        if backgroundState == 'New1':
+            if currentSection == 'Message6':
                 dialogue = True
-        if player.x < 0:
-            backgroundState = 'New9'
-            player.x = 750
-            system.x = 900
-        if player.x > 750:
-            player.x = 750
-    if backgroundState == 'New11':
-        if currentSection == 'Message11' and dialogue == False:
-            dialogue = True
+            if player.x < 0:
+                backgroundState = 'School2'
+                player.x = 750
+                system.x = 900
+            if player.x > 750:
+                backgroundState = 'New2'
+                player.x = 0
+                system.x = -100
+        if backgroundState == 'New2':
+            if player.x < 0:
+                backgroundState = 'New1'
+                player.x = 750
+                system.x = 900
+            if player.x > 750:
+                backgroundState = 'New3'
+                player.x = 0
+                system.x = -100
+        if backgroundState == 'New3':
+            if player.x < 0:
+                backgroundState = 'New2'
+                player.x = 750
+                system.x = 900
+            if player.x > 750:
+                backgroundState = 'New4'
+                player.x = 0
+                system.x = -100
+        if backgroundState == 'New4':
+            if currentSection == 'Message7' and dialogue == False:
+                dialogue = True
+            if player.x < 0:
+                backgroundState = 'New3'
+                player.x = 750
+                system.x = 900
+            if player.x > 432:
+                player.x = 432
+        if backgroundState == 'New5':
+            if player.x < 342:
+                player.x = 342
+            if player.x > 750:
+                backgroundState = 'New6'
+                player.x = 0
+                system.x = -100
+        if backgroundState == 'New6':
+            if player.x < 0:
+                backgroundState = 'New5'
+                player.x = 750
+                system.x = 900
+            if player.x > 750:
+                backgroundState = 'New7'
+                player.x = 0
+                system.x = -100
+        if backgroundState == 'New7':
+            if player.x < 0:
+                backgroundState = 'New6'
+                player.x = 750
+                system.x = 900
+            if player.x > 750:
+                backgroundState = 'New8'
+                player.x = 0
+                system.x = -100
+        if backgroundState == 'New8':
+            if player.x < 0:
+                backgroundState = 'New7'
+                player.x = 750
+                system.x = 900
+            if player.x > 750:
+                backgroundState = 'New9'
+                player.x = 0
+                system.x = -100
+        if backgroundState == 'New9':
+            if player.x < 0:
+                backgroundState = 'New8'
+                player.x = 750
+                system.x = 900
+            if player.x > 750:
+                backgroundState = 'New10'
+                player.x = 0
+                system.x = -100
+        if backgroundState == 'New10':
+            if currentSection == 'Message9' and dialogue == False:
+                dialogue = True
+            if currentSection == 'Message10' and dialogue == False:
+                thinkingCounter += 1
+                if thinkingCounter > 75:
+                    thinkingCounter = 0
+                    dialogue = True
+            if player.x < 0:
+                backgroundState = 'New9'
+                player.x = 750
+                system.x = 900
+            if player.x > 750:
+                player.x = 750
+        if backgroundState == 'New11':
+            if currentSection == 'Message11' and dialogue == False:
+                dialogue = True
+            if currentSection != 'Message12':
+                if player.x < 0:
+                    backgroundState = 'New9'
+                    player.x = 750
+                    system.x = 900
+                    if kittySpawn == True:
+                        kitty.ox = 900
+            if currentSection == 'Message12':
+                if player.x < 0:
+                    player.x = 0
+            if player.x > 750:
+                player.x = 750
+            if player.y > 680:
+                backgroundState = 'New12'
+                player.y = 0
+                system.y = 0
+        if backgroundState == 'New12':
+            if currentSection == 'Message15' and dialogue == False:
+                dialogue = True
+            if player.x < 0:
+                backgroundState = 'New13'
+                player.x = 750
+                system.x = 900
+            if player.x > 750:
+                player.x= 750
+        if backgroundState == 'New13':
+            if currentSection == 'Message12' and dialogue == False:
+                dialogue = True
+            if player.x < 0:
+                player.x = 0
+            if player.x > 750:
+                backgroundState = 'New12'
+                player.x = 0
+                system.x = -100
+        if backgroundState == 'New14':
+            if currentSection == 'Message13' and dialogue == False:
+                dialogue = True
+            if player.x < 0:
+                player.x = 0
+            if player.x > 750: 
+                backgroundState = 'New13'
+                player.x = 200
+                system.x = 150
+
+    if allDead == False:
         if player.x < 0:
             player.x = 0
         if player.x > 750:
             player.x = 750
-        if player.y > 680:
-            backgroundState = 'New12'
-            player.y = 0
-            system.y = 0
-    if backgroundState == 'New12':
-        if currentSection == 'Message15' and dialogue == False:
-            dialogue = True
-        if player.x < 0:
-            backgroundState = 'New13'
-            player.x = 750
-            system.x = 900
-        if player.x > 750:
-            player.x= 750
-    if backgroundState == 'New13':
-        if currentSection == 'Message12' and dialogue == False:
-            dialogue = True
-        if player.x < 0:
-            player.x = 0
-        if player.x > 750:
-            backgroundState = 'New12'
-            player.x = 0
-            system.x = -100
-    if backgroundState == 'New14':
-        if currentSection == 'Message13' and dialogue == False:
-            dialogue = True
-        if player.x < 0:
-            player.x = 0
-        if player.x > 750: 
-            backgroundState = 'New13'
-            player.x = 200
-            system.x = 150
+
+    if dialogue == True:
+        Weapons.wolvesSpawn = False
+
+    if dontGoDown == True:
+        if backgroundState == 'New11':
+            cantGoDown = True
+        if backgroundState != 'New11':
+            cantGoDown = False
+
     if stabby == True:
         stabbyCounter += 1
         if stabbyCounter > 25:
@@ -639,11 +803,58 @@ while Running:
         player.move(key, backgroundState)
         player.playerDirection(key)
 
+    if backgroundState == 'New11':
+        if cantGoDown == True:
+            if player.y > 500:
+                player.y = 500
+                player.y_velocity = 0
+
     if player.health <= 0:
         Dead = True
 
     if Dead == True:
         pass
+
+    if not hideAi:
+        if waves:
+            if allDead:
+                if aiWaves < waveAmount:
+                    AiSpawnAll = True
+                    aiWaves += 1
+                else:
+                    waves = False
+                    aiWaves = 0
+                    dialogue = True
+
+        if endlessWaves:
+            for i in range(len(allAi)):
+                if not aiSpawns[i]:
+                    allAi[i].reset()
+                    aiSpawns[i] = True
+
+        if AiSpawnAll:
+            for i in range(len(allAi)):
+                aiSpawns[i] = True
+            AiSpawnAll = False
+
+        allDead = not any(aiSpawns)
+
+        for i, ai in enumerate(allAi):
+            if aiSpawns[i]:
+                if ai.health <= 0:
+                    aiSpawns[i] = False
+                    ai.reset()
+                    if ai in orc_List:
+                        orc_List.remove(ai)
+                else:
+                    ai.approach(player, aiHostility)
+                    ai.attack(player, aiHostility)
+                    ai.attackDog(Weapons.wolves)
+                    ai.restriction(True)
+                    ai.update()
+                    ai.Draw(screen)
+                    if ai not in orc_List:
+                        orc_List.append(ai)
 
     Weapons.update(player, orc_List)
     if dialogue == True:
@@ -697,13 +908,17 @@ while Running:
         if currentSection == 'Message16' and dialogue == False:
             dialogue = True
        # kitty.smartMove(player)
+        kitty.follow(catFollowing, player)
         kitty.update()
        # kitty.attack(player)
         kitty.draw(screen)
+    if catFollowing == True and backgroundState == 'New12' and currentSection == 'Message18':
+        orcBossSpawn = True
+        dialogue = True
 
-    if backgroundState != 'New14':
+    if backgroundState != 'New14' and currentSection == 'Message15':
         orcBossSpawn = False
-
+        orcBoss.ox = 30
     if systemSpawn == True:
         system.follow(following)
         if systemhasappeared == False:

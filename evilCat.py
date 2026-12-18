@@ -22,6 +22,7 @@ class evilCat:
         self.petHasGoneDown = False
         self.petting = False
         self.orcVelocityX = 0
+        self.boost = 0
         self.accel = 0
         self.friction = 0.9
         self.startX = ox
@@ -105,6 +106,24 @@ class evilCat:
             self.SoundPlay += 1
             if self.SoundPlay > 2:
                 self.SoundPlay = 0
+
+    def follow(self, following, player):
+        if following == True:
+            distance = math.sqrt((player.x - self.ox) ** 2 + (player.y - self.oy) ** 2)
+            distanceX = player.x - self.ox
+            self.accel = self.speed * (1 - self.friction)
+            if distance > 100:
+                if distanceX > 3:
+                    self.orcVelocityX += self.accel + self.boost
+                if distanceX < -3:
+                    self.orcVelocityX -= self.accel + self.boost
+
+            if distance > 150:
+                self.boost = 0.7
+            if distance <= 100:
+                self.boost = 0
+
+            self.orcVelocityX *= self.friction
             
     def attack(self, player):
         if self.hostility == True:
@@ -142,7 +161,7 @@ class evilCat:
                     self.petting = False
 
 
-        baseImg = self.flipped if self.kittyDireciton == 'Right' else self.imageScaled
+        baseImg = self.flipped if self.kittyDireciton == 'Left' else self.imageScaled
         self.drawImage = pygame.transform.scale(baseImg, (self.width, int(self.height)))
 
         self.orcRect.topleft = (self.ox, self.oy)
