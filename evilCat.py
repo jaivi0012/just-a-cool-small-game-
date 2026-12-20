@@ -37,9 +37,9 @@ class evilCat:
         self.patSound1 = pygame.mixer.Sound('Sounds/pat1.wav')
         self.patSound2 = pygame.mixer.Sound('Sounds/pat2.wav')
         self.patSound3 = pygame.mixer.Sound('Sounds/pat3.wav')
-        self.patSound1.set_volume(0.7)
-        self.patSound2.set_volume(0.7)
-        self.patSound3.set_volume(0.7)
+        self.patSound1.set_volume(1)
+        self.patSound2.set_volume(1)
+        self.patSound3.set_volume(1)
         self.SoundPlay = 0
         self.image = pygame.image.load('kitty.png').convert_alpha()
         self.imageScaled = pygame.transform.scale(self.image, (self.width, self.height))

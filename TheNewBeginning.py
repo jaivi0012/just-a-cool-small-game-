@@ -55,11 +55,12 @@ AiSpawnAll = False
 allDead = True
 hideAi = False
 aiHostility = True
-
+orcBossFollowing = False
 bookDraw = True
 teleport = False
 hasTeleported = False
 orcBossSpawn = False
+canGoBack = False
 cantGoDown = False
 dontGoDown = False
 kittySpawn = False
@@ -273,7 +274,7 @@ message17 = [
     'System :- or maybe im stupid and its a normal cat',
     'System :- the poor cat just wanted to get pets',
     'System :- lets take it along with us ',
-    'System :- it will just sufferin this world if left alone',
+    'System :- it will just suffer in this world if left alone',
     'System :- kitty come with us',
     'Kitty :- meow'
 ]
@@ -307,7 +308,8 @@ message18 = [
 message19 = [
     'orcBoss :- ok we should go back now ',
     'orcBoss :- to the foot of the mountain',
-    'orcBoss :- it has a portal to get back to the city',
+    'orcBoss :- it has a high mana',
+    'orcBoss :- i can easily create a portal there'
     'orcBoss :- lets go',
     'aibots :- not so quick',
     'aibots :- we will be taking revenge on u all',
@@ -341,10 +343,69 @@ message20 = [
     'orcBoss :- and then to my castle',
     'orcBoss :- then we also have to provide ram to the orcs',
     'orcBoss :- the orcs will also be weakned like me',
-    'orcBoss :- they will need time to to return to their full strength',
+    'orcBoss :- they will need time',
+    'orcBoss :- to return to their full power',
     'orcBoss :- first we shoud return and then plan',
     'orcBoss :- and take care of any bots that we may find',
     'Kitty woke up'
+]
+
+message21 = [
+    'orcBoss :- there is a lake in the way',
+    'System :- last time we teleported over',
+    'orcBoss :- fine then ill teleport u all',
+    'Kitty :- meow',
+    'orcBoss :- i wont forget u little kitty',
+    'orcBoss :- ull be teleported as well',
+    'orcBoss :- now get redy im about to teleport',
+    'orcBoss :- and GO'
+]
+
+message22 = [
+    'orcBoss :- that wasnt so difficult',
+    'orcBoss :- i also feel some bots nearby',
+    'orcBoss :- little one be ready for a fight',
+    'orcBoss :- u got it',
+    'Kitty :- meow'
+]
+
+message23 = [
+    'orcBoss :- its time go fight',
+    'orcBoss :- go defeat those bots'
+]
+
+message24 = [
+    'orcBoss :- good job',
+    'orcBoss :- u have improved quite alot',
+    'orcBoss :- now lets speed up and get back'
+]
+
+message25 = [
+    'orcBoss :- now that we have arrived here',
+    'orcBoss :- i alredy feel so good',
+    'orcBoss :- ive recovered the lost mana ',
+    'orcBoss :- i should be able to fight',
+    'orcBoss :- if we find ay more bots',
+    'orcBoss :- i should teleport us now',
+    'orcBoss :- here we go'
+]
+
+message26 = [
+    'orcBoss :- it feels good to be back',
+    'orcBoss :- lets enter the main city',
+    'orcBoss :- through the travel highway',
+    'System :- that isnt the gutter ? ',
+    'orcBoss :- no that is a travel highway for faster travel',
+    'orcBoss :- now lets enter it',
+    'orcBoss :- little one u go first',
+    'orcBoss :- we come after u',
+    'orcBoss :- go left its near the red barn'
+]
+
+message27 = [
+    'orcBoss :- thats it the little hole in the left',
+    'orcBoss :- jump in'
+    'While standing on the top of the hole press H'
 ]
 
 currentMessage = message1[0]
@@ -471,7 +532,47 @@ while Running:
                     dialogue = False
                     movement = True
                     catFollowing = True
+                    orcBossFollowing = True
                     currentSection = 'Message21'
+                if currentSection == 'Message21' and messageIndex > len(message21) -1:
+                    messageIndex = 0
+                    currentSection = 'Message22'
+                if currentSection == 'Message22' and messageIndex > len(message22) -1:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    currentSection = 'Message23'
+                if currentSection == 'Message23' and messageIndex > len(message23) -1:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    waves = True
+                    catFollowing = False
+                    orcBossFollowing = False
+                    orcBoss.ox = 750
+                    kitty.ox = 700
+                    currentSection = 'Message24'
+                if currentSection == 'Message24' and messageIndex > len(message24) -1:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    catFollowing = True
+                    orcBossFollowing = True
+                    currentSection = 'Message25'
+                if currentSection == 'Message25' and messageIndex > len(message25) -1:
+                    messageIndex = 0
+                    backgroundState = 'back7'
+                    currentSection = 'Message26'
+                if currentSection == 'Message26' and messageIndex > len(message26) -1:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    currentSection = 'Message27'
+                if currentSection == 'Message27' and messageIndex > len(message27) -1:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    currentSection = 'Message28'
             if movement == True:                  
                 if event.key == pygame.K_SPACE:
                     player.jump()  
@@ -553,6 +654,26 @@ while Running:
         currentMessage = message19[messageIndex]
     if dialogue == True and currentSection == 'Message20':
         currentMessage = message20[messageIndex]
+    if dialogue == True and currentSection == 'Message21':
+        currentMessage = message21[messageIndex]
+        if currentMessage == 'orcBoss :- and GO':
+            backgroundState = 'New4'
+            player.x = 200
+            system.x = 250
+            kitty.ox = 300
+            orcBoss.ox = 350
+    if dialogue == True and currentSection == 'Message22':
+        currentMessage = message22[messageIndex]
+    if dialogue == True and currentSection == 'Message23':
+        currentMessage = message23[messageIndex]
+    if dialogue == True and currentSection == 'Message24':
+        currentMessage = message24[messageIndex]
+    if dialogue == True and currentSection == 'Message25':
+        currentMessage = message25[messageIndex]
+    if dialogue == True and currentSection == 'Message26':
+        currentMessage = message26[messageIndex]
+    if dialogue == True and currentSection == 'Message27':
+        currentMessage = message27[messageIndex]
 
     print(backgroundState)
     print(player.x, player.y)
@@ -569,6 +690,8 @@ while Running:
                     system.x = -100
                     if kittySpawn == True:
                         kitty.ox = -100
+                    if orcBossSpawn == True:
+                        orcBoss.ox = -150
             if bookDraw == True:
                 if player.x < 0:
                     player.x = 0
@@ -581,12 +704,16 @@ while Running:
                 system.x = 900
                 if kittySpawn == True:
                     kitty.ox = 900
+                if orcBossSpawn == True:
+                    orcBoss.ox = 1000
             if player.x > 750:
                 backgroundState = 'School3'
                 player.x = 0
                 system.x = -100
                 if kittySpawn == True:
                     kitty.ox = -100
+                if orcBossSpawn == True:
+                    orcBoss.ox = -150
         if backgroundState == 'School4':
             if player.x < 0:
                 backgroundState = 'School5'
@@ -594,18 +721,38 @@ while Running:
                 system.x = 900
                 if kittySpawn == True:
                     kitty.ox = 900
+                if orcBossSpawn == True:
+                    orcBoss.ox = 1000
             if player.x > 750:
                 backgroundState = 'School3'
                 player.x = 640
                 system.x = 750
+                if kittySpawn == True:
+                    kitty.ox = 750
+                if orcBossSpawn == True:
+                    orcBoss.ox = 800
         if backgroundState == 'School3':
             if player.x < 0:
                 backgroundState = 'School2'
                 player.x = 440
                 system.x = 400
+                if kittySpawn == True:
+                    kitty.ox = 400
+                if orcBossSpawn == True:
+                    orcBoss.ox = 450
             if player.x > 750:
                 player.x = 750
         if backgroundState == 'School2':
+            if currentSection == 'Message25':
+                canGoBack = True
+            if canGoBack == True and player.x < 0:
+                backgroundState = 'School1'
+                player.x = 750
+                system.x = 800
+                if kittySpawn == True:
+                    kitty.ox = 900
+                if orcBossSpawn == True:
+                    orcBoss.ox = 1000
             if currentSection == 'Message5' and dialogue == False:
                 dialogue = True
             if player.x < 0:
@@ -614,6 +761,10 @@ while Running:
                 backgroundState = 'New1'
                 player.x = 0
                 system.x = -100
+                if kittySpawn == True:
+                    kitty.ox = -100
+                if orcBossSpawn == True:
+                    orcBoss.ox = -150
         if backgroundState == 'New1':
             if currentSection == 'Message6':
                 dialogue = True
@@ -621,28 +772,55 @@ while Running:
                 backgroundState = 'School2'
                 player.x = 750
                 system.x = 900
+                if kittySpawn == True:
+                    kitty.ox = 900
+                if orcBossSpawn == True:
+                    orcBoss.ox = 1000
             if player.x > 750:
                 backgroundState = 'New2'
                 player.x = 0
                 system.x = -100
+                if kittySpawn == True:
+                    kitty.ox = -100
+                if orcBossSpawn == True:
+                    orcBoss.ox = -150
         if backgroundState == 'New2':
+            if currentSection == 'Message23' and dialogue == False:
+                dialogue = True
             if player.x < 0:
                 backgroundState = 'New1'
                 player.x = 750
                 system.x = 900
+                if kittySpawn == True:
+                    kitty.ox = 900
+                if orcBossSpawn == True:
+                    orcBoss.ox = 1000
             if player.x > 750:
                 backgroundState = 'New3'
                 player.x = 0
                 system.x = -100
+                if kittySpawn == True:
+                    kitty.ox = -100
+                if orcBossSpawn == True:
+                    orcBoss.ox = -150
+
         if backgroundState == 'New3':
             if player.x < 0:
                 backgroundState = 'New2'
                 player.x = 750
                 system.x = 900
+                if kittySpawn == True:
+                    kitty.ox = 900
+                if orcBossSpawn == True:
+                    orcBoss.ox = 1000
             if player.x > 750:
                 backgroundState = 'New4'
                 player.x = 0
                 system.x = -100
+                if kittySpawn == True:
+                    kitty.ox = -100
+                if orcBossSpawn == True:
+                    orcBoss.ox = -150
         if backgroundState == 'New4':
             if currentSection == 'Message7' and dialogue == False:
                 dialogue = True
@@ -650,51 +828,93 @@ while Running:
                 backgroundState = 'New3'
                 player.x = 750
                 system.x = 900
-            if player.x > 432:
-                player.x = 432
+                if kittySpawn == True:
+                    kitty.ox = 900
+                if orcBossSpawn == True:
+                    orcBoss.ox = 1000
+           # if player.x > 432:
+            #    player.x = 432
         if backgroundState == 'New5':
+            if currentSection == 'Message21' and dialogue == False:
+                dialogue = True
             if player.x < 342:
                 player.x = 342
             if player.x > 750:
                 backgroundState = 'New6'
                 player.x = 0
                 system.x = -100
+                if kittySpawn == True:
+                    kitty.ox = -100
+                if orcBossSpawn == True:
+                    orcBoss.ox = -150
         if backgroundState == 'New6':
             if player.x < 0:
                 backgroundState = 'New5'
                 player.x = 750
                 system.x = 900
+                if kittySpawn == True:
+                    kitty.ox = 900
+                if orcBossSpawn == True:
+                    orcBoss.ox = 1000
             if player.x > 750:
                 backgroundState = 'New7'
                 player.x = 0
                 system.x = -100
+                if kittySpawn == True:
+                    kitty.ox = -100
+                if orcBossSpawn == True:
+                    orcBoss.ox = -150
         if backgroundState == 'New7':
             if player.x < 0:
                 backgroundState = 'New6'
                 player.x = 750
                 system.x = 900
+                if kittySpawn == True:
+                    kitty.ox = 900
+                if orcBossSpawn == True:
+                    orcBoss.ox = 1000
             if player.x > 750:
                 backgroundState = 'New8'
                 player.x = 0
                 system.x = -100
+                if kittySpawn == True:
+                    kitty.ox = -100
+                if orcBossSpawn == True:
+                    orcBoss.ox = -150
         if backgroundState == 'New8':
             if player.x < 0:
                 backgroundState = 'New7'
                 player.x = 750
                 system.x = 900
+                if kittySpawn == True:
+                    kitty.ox = 900
+                if orcBossSpawn == True:
+                    orcBoss.ox = 1000
             if player.x > 750:
                 backgroundState = 'New9'
                 player.x = 0
                 system.x = -100
+                if kittySpawn == True:
+                    kitty.ox = -100
+                if orcBossSpawn == True:
+                    orcBoss.ox = -150
         if backgroundState == 'New9':
             if player.x < 0:
                 backgroundState = 'New8'
                 player.x = 750
                 system.x = 900
+                if kittySpawn == True:
+                    kitty.ox = 900
+                if orcBossSpawn == True:
+                    orcBoss.ox = 1000
             if player.x > 750:
                 backgroundState = 'New10'
                 player.x = 0
                 system.x = -100
+                if kittySpawn == True:
+                    kitty.ox = -100
+                if orcBossSpawn == True:
+                    orcBoss.ox = -150
         if backgroundState == 'New10':
             if currentSection == 'Message9' and dialogue == False:
                 dialogue = True
@@ -707,6 +927,10 @@ while Running:
                 backgroundState = 'New9'
                 player.x = 750
                 system.x = 900
+                if kittySpawn == True:
+                    kitty.ox = 900
+                if orcBossSpawn == True:
+                    orcBoss.ox = 1000
             if player.x > 750:
                 player.x = 750
         if backgroundState == 'New11':
@@ -719,6 +943,8 @@ while Running:
                     system.x = 900
                     if kittySpawn == True:
                         kitty.ox = 900
+                    if orcBossSpawn == True:
+                        orcBoss.ox = 1000
             if currentSection == 'Message12':
                 if player.x < 0:
                     player.x = 0
@@ -728,6 +954,10 @@ while Running:
                 backgroundState = 'New12'
                 player.y = 0
                 system.y = 0
+                if kittySpawn == True:
+                    kitty.ox = 0
+                if orcBossSpawn == True:
+                    orcBoss.ox = 0
         if backgroundState == 'New12':
             if currentSection == 'Message15' and dialogue == False:
                 dialogue = True
@@ -735,6 +965,10 @@ while Running:
                 backgroundState = 'New13'
                 player.x = 750
                 system.x = 900
+                if kittySpawn == True:
+                    kitty.ox = 900
+                if orcBossSpawn == True:
+                    orcBoss.ox = 1000
             if player.x > 750:
                 player.x= 750
         if backgroundState == 'New13':
@@ -746,6 +980,10 @@ while Running:
                 backgroundState = 'New12'
                 player.x = 0
                 system.x = -100
+                if kittySpawn == True:
+                    kitty.ox = -100
+                if orcBossSpawn == True:
+                    orcBoss.ox = -150
         if backgroundState == 'New14':
             if currentSection == 'Message13' and dialogue == False:
                 dialogue = True
@@ -755,6 +993,190 @@ while Running:
                 backgroundState = 'New13'
                 player.x = 200
                 system.x = 150
+                if kittySpawn == True:
+                    kitty.ox = 150
+                if orcBossSpawn == True:
+                    orcBoss.ox = 150
+        if backgroundState == 'School1':
+            if player.x > 750:
+                backgroundState = 'School2'
+                player.x = 0
+                system.x = -100
+                if kittySpawn == True:
+                    kitty.ox = -150
+                if orcBossSpawn == True:
+                    orcBoss.ox = -200
+            if player.x < 0:
+                backgroundState = 'FactoryDestroyed'
+                player.x = 750
+                system.x = 800
+                if kittySpawn == True:
+                    kitty.ox = 900
+                if orcBossSpawn == True:
+                    orcBoss.ox = 1000
+        if backgroundState == 'FactoryDestroyed':
+            if player.x < 0:
+                backgroundState = 'Bottom2'
+                player.x = 750
+                system.x = 800
+                if kittySpawn == True:
+                    kitty.ox = 900
+                if orcBossSpawn == True:
+                    orcBoss.ox = 1000
+            if player.x > 750:
+                backgroundState = 'School1'
+                player.x = 0
+                system.x = -100
+                if kittySpawn == True:
+                    kitty.ox = -150
+                if orcBossSpawn == True:
+                    orcBoss.ox = -200
+        if backgroundState == 'Bottom2':
+            if player.x < 0:
+                backgroundState = 'Bottom1'
+                player.x = 750
+                system.x = 800
+                if kittySpawn == True:
+                    kitty.ox = 900
+                if orcBossSpawn == True:
+                    orcBoss.ox = 1000
+            if player.x > 750:
+                backgroundState = 'FactoryDestroyed'
+                player.x = 0
+                system.x = -100
+                if kittySpawn == True:
+                    kitty.ox = -150
+                if orcBossSpawn == True:
+                    orcBoss.ox = -200
+        if backgroundState == 'Bottom1':
+            if player.x < 0:
+                backgroundState = 'Mountain1'
+                player.x = 750
+                system.x = 800
+                if kittySpawn == True:
+                    kitty.ox = 900
+                if orcBossSpawn == True:
+                    orcBoss.ox = 1000
+            if player.x > 750:
+                backgroundState = 'Bottom2'
+                player.x = 0
+                system.x = -100
+                if kittySpawn == True:
+                    kitty.ox = -150
+                if orcBossSpawn == True:
+                    orcBoss.ox = -200
+        if backgroundState == 'Mountain1':
+            if currentSection == 'Message25' and dialogue == False:
+                dialogue = True
+            if player.x < 0:
+                player.x = 0
+            if player.x > 750:
+                backgroundState = 'Bottom1'
+                player.x = 0
+                system.x = -100
+                if kittySpawn == True:
+                    kitty.ox = -150
+                if orcBossSpawn == True:
+                    orcBoss.ox = -200
+
+        if backgroundState == 'back7':
+            if currentSection == 'Message27' and dialogue == False:
+                dialogue = True
+            if player.x < 0:
+                backgroundState = 'back6'
+                player.x = 750
+                system.x = 800
+                if kittySpawn == True:
+                    kitty.ox = 900
+                if orcBossSpawn == True:
+                    orcBoss.ox = 1000
+            if player.x > 750:
+                player.x = 750
+        if backgroundState == 'back6':
+            if currentSection == 'Message28' and dialogue == False:
+                dialogue = True
+            if player.x < 0:
+               # backgroundState = 'back5'
+               # player.x = 750
+               # system.x = 800
+               # if kittySpawn == True:
+               #     kitty.ox = 900
+               # if orcBossSpawn == True:
+               #     orcBoss.ox = 1000
+               player.x = 0
+
+            if player.x > 750:
+                backgroundState = 'back7'
+                player.x = 0
+                system.x = -100
+                if kittySpawn == True:
+                    kitty.ox = -150
+                if orcBossSpawn == True:
+                    orcBoss.ox = -200
+        if backgroundState == 'back5':
+            if player.x < 0:
+                backgroundState = 'back4'
+                player.x = 750
+                system.x = 800
+                if kittySpawn == True:
+                    kitty.ox = 900
+                if orcBossSpawn == True:
+                    orcBoss.ox = 1000
+            if player.x > 750:
+               # backgroundState = 'back6'
+               # player.x = 0
+               # system.x = -100
+               # if kittySpawn == True:
+               #     kitty.ox = -150
+               # if orcBossSpawn == True:
+               #     orcBoss.ox = -200
+                player.x = 750
+        if backgroundState == 'back4':
+            if player.x < 0:
+                backgroundState = 'back3'
+                player.x = 750
+                system.x = 800
+                if kittySpawn == True:
+                    kitty.ox = 900
+                if orcBossSpawn == True:
+                    orcBoss.ox = 1000
+            if player.x > 750:
+                backgroundState = 'back5'
+                player.x = 750
+                system.x = 800
+                if kittySpawn == True:
+                    kitty.ox = 900
+                if orcBossSpawn == True:
+                    orcBoss.ox = 1000
+        if backgroundState == 'back3':
+            if player.x < 0:
+                backgroundState = 'back2'
+                player.x = 750
+                system.x = 800
+                if kittySpawn == True:
+                    kitty.ox = 900
+                if orcBossSpawn == True:
+                    orcBoss.ox = 1000
+            if player.x > 750:
+                backgroundState = 'back4'
+                player.x = 0
+                system.x = -100
+                if kittySpawn == True:
+                    kitty.ox = -150
+                if orcBossSpawn == True:
+                    orcBoss.ox = -200
+        if backgroundState == 'back2':
+            if player.x < 0:
+                player.x = 0
+            if player.x > 750:
+                backgroundState = 'back4'
+                player.x = 0
+                system.x = -100
+                if kittySpawn == True:
+                    kitty.ox = -150
+                if orcBossSpawn == True:
+                    orcBoss.ox = -200
+
 
     if allDead == False:
         if player.x < 0:
@@ -943,6 +1365,7 @@ while Running:
     Weapons.draw(screen, player)
 
     if orcBossSpawn == True:
+        orcBoss.following(player, orcBossFollowing)
         orcBoss.update()
         orcBoss.draw(screen)
     
