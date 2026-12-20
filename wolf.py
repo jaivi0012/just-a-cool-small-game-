@@ -40,7 +40,9 @@ class Wolf:
 
     def _steerTo(self, goalX):
         """Accelerate toward goalX, but coast (no thrust) once inside the dead-zone.
-        The old code thrusted every frame, so wolves overshot and vibrated forever."""
+        The old code thrusted every frame, so wolves overshot and vibrated forever.
+        This is Not the Most Accurate version So i May change it Later it doesnt Work like
+        I want it to even Tho i have Changed it once when working ill Chnge it later"""
         self.accel = self.speed * (1 - self.friction)
         dx = goalX - self.x
         if abs(dx) > 6:

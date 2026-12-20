@@ -56,6 +56,7 @@ allDead = True
 hideAi = False
 aiHostility = True
 orcBossFollowing = False
+orcBossFight = False
 bookDraw = True
 teleport = False
 hasTeleported = False
@@ -82,6 +83,7 @@ change = False
 dialogue = True
 orbital = True
 downwardLunge = True
+orcBossGoOut = False
 stab = True
 stabbyCounter = 0
 movement = True
@@ -90,6 +92,7 @@ gameFont = pygame.font.Font(None, 36)
 currentSection = 'Message1'
 catFollowing = False
 doorRect = pygame.Rect(138, 380, 100, 150)
+gutterRect = pygame.Rect(0, 520, 80, 40)
 text = None
 maceCounter = 0
 dialogueBox = pygame.image.load('dialogueBox.png').convert_alpha()
@@ -309,7 +312,7 @@ message19 = [
     'orcBoss :- ok we should go back now ',
     'orcBoss :- to the foot of the mountain',
     'orcBoss :- it has a high mana',
-    'orcBoss :- i can easily create a portal there'
+    'orcBoss :- i can easily create a portal there',
     'orcBoss :- lets go',
     'aibots :- not so quick',
     'aibots :- we will be taking revenge on u all',
@@ -327,7 +330,9 @@ message19 = [
     'orcBoss :- i just came back im weak right now ',
     'orcBoss :- i cant fight right now ',
     'orcBoss :- you will have to fight them alone',
-    '(kitty sleeping peacefully in corner)'
+    'System :- use your dogs they stand no chance against em',
+    '(kitty sleeping peacefully in corner)',
+    'Press R to summon dogs'
 ]
 
 message20 = [
@@ -404,8 +409,54 @@ message26 = [
 
 message27 = [
     'orcBoss :- thats it the little hole in the left',
-    'orcBoss :- jump in'
+    'orcBoss :- jump in',
     'While standing on the top of the hole press H'
+]
+
+message28 = [
+    'orcBoss :- they are alredy this close to the city ?',
+    'orcBoss :- the city is in some big danger',
+    'orcBoss :- lets defeat them quickly',
+    'orcBoss :- we will discuss a plan later'
+]
+
+message29 = [
+    'orcBoss :- now that we have defeated them',
+    'orcBoss :- lets discuss a plan',
+    'orcBoss :- at first we were gonna prepare the army',
+    'orcBoss :- but we clearly dont have enough time',
+    'orcBoss :- the enemy is closing in quickly',
+    'orcBoss :- so here is my plan',
+    'orcBoss :- we split into two parts',
+    'orcBoss :- i will stay at the city',
+    'orcBoss :- to protect it',
+    'orcBoss :- while you go into enemy territory',
+    'orcBoss :- and launch attacks',
+    'orcBoss :- try to buy as much time as u can',
+    'orcBoss :- till then i will get the army redy',
+    'orcBoss :- and we will launch a full scale attack',
+    'orcBoss :- u dont have to attack them to buy time',
+    'orcBoss :- u can do other things if u like',
+    'orcBoss :- just buy us time',
+    'orcBoss :- now ill go back to the city',
+    'orcBoss :- while u guys figure out the enemy location',
+    'orcBoss :- and execute the plan',
+    'System :- got it ',
+    'System :- we will get going then',
+    'orcBoss :- ok good luck'
+]
+
+message30 = [
+    'System :- he is gone',
+    'System :- we should also leave',
+    'System :- try to buy enough time',
+    'Kitty :- meow'
+]
+
+message31 = [
+    'System :- we should catch a ai bot alone',
+    'System :- then interrogate him for the location',
+    'System :- of the hideout'
 ]
 
 currentMessage = message1[0]
@@ -550,7 +601,9 @@ while Running:
                     catFollowing = False
                     orcBossFollowing = False
                     orcBoss.ox = 750
+                    orcBoss.orcVelocityX = 0
                     kitty.ox = 700
+                    kitty.orcVelocityX = 0
                     currentSection = 'Message24'
                 if currentSection == 'Message24' and messageIndex > len(message24) -1:
                     messageIndex = 0
@@ -573,6 +626,26 @@ while Running:
                     dialogue = False
                     movement = True
                     currentSection = 'Message28'
+                if currentSection == 'Message28' and messageIndex > len(message28) -1:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    orcBossFight = True
+                    waveAmount = 20
+                    waves = True
+                    currentSection = 'Message29'
+                if currentSection == 'Message29' and messageIndex > len(message29) -1:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    orcBossFollowing = False
+                    orcBossGoOut = True
+                    currentSection = 'Message30'
+                if currentSection == 'Message30' and messageIndex > len(message30) -1:
+                    messageIndex = 0
+                    dialogue = False
+                    movement = True
+                    currentSection = 'Message31'
             if movement == True:                  
                 if event.key == pygame.K_SPACE:
                     player.jump()  
@@ -595,6 +668,15 @@ while Running:
                         backgroundState = 'New14'
                         player.x = 750
                         system.x = 900
+                    if player.playerRect.colliderect(gutterRect) and backgroundState == 'back6':
+                        backgroundState = 'back5'
+                        player.x = 600
+                        system.x = 650
+                        if kittySpawn == True:
+                            kitty.ox = 700
+                        if orcBossSpawn == True:
+                            orcBoss.ox = 750
+
 
                 if event.key == pygame.K_l and orcBossSpawn == False and backgroundState == 'New14':
                     if currentSection == 'Message14':
@@ -674,12 +756,18 @@ while Running:
         currentMessage = message26[messageIndex]
     if dialogue == True and currentSection == 'Message27':
         currentMessage = message27[messageIndex]
+    if dialogue == True and currentSection == 'Message28':
+        currentMessage = message28[messageIndex]
+    if dialogue == True and currentSection == 'Message29':
+        currentMessage = message29[messageIndex]
+    if dialogue == True and currentSection == 'Message30':
+        currentMessage = message30[messageIndex]
 
     print(backgroundState)
     print(player.x, player.y)
     print(currentSection)
 
-    if allDead == True and (waves == False or endlessWaves == False):
+    if allDead == True and (waves == False and endlessWaves == False):
         if backgroundState == 'School5':
             if bookDraw == False:
                 if player.x < 0:
@@ -810,9 +898,11 @@ while Running:
                 player.x = 750
                 system.x = 900
                 if kittySpawn == True:
-                    kitty.ox = 900
+                    kitty.ox = 700
+                    kitty.orcVelocityX = 0
                 if orcBossSpawn == True:
-                    orcBoss.ox = 1000
+                    orcBoss.ox = 750
+                    orcBoss.orcVelocityX = 0
             if player.x > 750:
                 backgroundState = 'New4'
                 player.x = 0
@@ -1080,7 +1170,7 @@ while Running:
                     orcBoss.ox = -200
 
         if backgroundState == 'back7':
-            if currentSection == 'Message27' and dialogue == False:
+            if currentSection == 'Message26' and dialogue == False:
                 dialogue = True
             if player.x < 0:
                 backgroundState = 'back6'
@@ -1093,7 +1183,7 @@ while Running:
             if player.x > 750:
                 player.x = 750
         if backgroundState == 'back6':
-            if currentSection == 'Message28' and dialogue == False:
+            if currentSection == 'Message27' and dialogue == False:
                 dialogue = True
             if player.x < 0:
                # backgroundState = 'back5'
@@ -1123,14 +1213,14 @@ while Running:
                 if orcBossSpawn == True:
                     orcBoss.ox = 1000
             if player.x > 750:
-               # backgroundState = 'back6'
-               # player.x = 0
-               # system.x = -100
-               # if kittySpawn == True:
-               #     kitty.ox = -150
-               # if orcBossSpawn == True:
-               #     orcBoss.ox = -200
-                player.x = 750
+                backgroundState = 'back6'
+                player.x = 0
+                system.x = -100
+                if kittySpawn == True:
+                    kitty.ox = -150
+                if orcBossSpawn == True:
+                    orcBoss.ox = -200
+               # player.x = 750
         if backgroundState == 'back4':
             if player.x < 0:
                 backgroundState = 'back3'
@@ -1142,13 +1232,15 @@ while Running:
                     orcBoss.ox = 1000
             if player.x > 750:
                 backgroundState = 'back5'
-                player.x = 750
-                system.x = 800
+                player.x = 0
+                system.x = -100
                 if kittySpawn == True:
-                    kitty.ox = 900
+                    kitty.ox = -150
                 if orcBossSpawn == True:
-                    orcBoss.ox = 1000
+                    orcBoss.ox = -200
         if backgroundState == 'back3':
+            if currentSection == 'Message28' and dialogue == False:
+                dialogue = True
             if player.x < 0:
                 backgroundState = 'back2'
                 player.x = 750
@@ -1169,7 +1261,7 @@ while Running:
             if player.x < 0:
                 player.x = 0
             if player.x > 750:
-                backgroundState = 'back4'
+                backgroundState = 'back3'
                 player.x = 0
                 system.x = -100
                 if kittySpawn == True:
@@ -1220,6 +1312,9 @@ while Running:
     text = gameFont.render(f"Health: {player.health}", True, (255, 255, 255))
 
     backgroundDraw = bg.draw(screen, backgroundState)
+
+    if key[pygame.K_v]:
+        Weapons.spear(player) 
 
     if movement == True:
         player.move(key, backgroundState)
@@ -1365,12 +1460,22 @@ while Running:
     Weapons.draw(screen, player)
 
     if orcBossSpawn == True:
+        if orcBossFight == True:
+            orcBossFollowing = False
+            orcBoss.massacre(orc_List)
+            print(orcBoss.ox)
+
         orcBoss.following(player, orcBossFollowing)
+        orcBoss.goTo(-250, 452, orcBossGoOut)
         orcBoss.update()
         orcBoss.draw(screen)
+        if orcBoss.ox < -240:
+            orcBossSpawn = False
+            dialogue = True
     
    # pygame.draw.rect(screen, (0, 255, 0), doorRect, 2)
    # pygame.draw.rect(screen, (0, 255, 0), bookRect, 2)
+   # pygame.draw.rect(screen, (0, 255, 0), gutterRect, 2)
 
     if currentSection == 'End':
         Running = False
