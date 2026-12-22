@@ -450,13 +450,15 @@ message30 = [
     'System :- he is gone',
     'System :- we should also leave',
     'System :- try to buy enough time',
-    'Kitty :- meow'
+    'Kitty :- meow',
+    'NEXT PART COMING SOON'
 ]
 
 message31 = [
     'System :- we should catch a ai bot alone',
     'System :- then interrogate him for the location',
-    'System :- of the hideout'
+    'System :- of the hideout',
+    'Next Part Coming Soon'
 ]
 
 currentMessage = message1[0]
@@ -645,7 +647,7 @@ while Running:
                     messageIndex = 0
                     dialogue = False
                     movement = True
-                    currentSection = 'Message31'
+                    currentSection = 'End'
             if movement == True:                  
                 if event.key == pygame.K_SPACE:
                     player.jump()  
@@ -763,9 +765,9 @@ while Running:
     if dialogue == True and currentSection == 'Message30':
         currentMessage = message30[messageIndex]
 
-    print(backgroundState)
-    print(player.x, player.y)
-    print(currentSection)
+   # print(backgroundState)
+   # print(player.x, player.y)
+   # print(currentSection)
 
     if allDead == True and (waves == False and endlessWaves == False):
         if backgroundState == 'School5':
@@ -1330,7 +1332,100 @@ while Running:
         Dead = True
 
     if Dead == True:
-        pass
+        deathText = gameFont.render('YOU DIED', True, (255, 0, 0))
+        screen.blit(deathText, (340, 280))
+        pygame.display.flip()
+        pygame.time.delay(1000)
+        pygame.event.clear()
+        pygame.mixer.music.stop()
+        pygame.mixer.stop()
+
+        player.x = 0
+        player.y = 500
+        player.y_velocity = 0
+        player.health = 3000
+        player.Direction = 'Right'
+        player.jumpCounter = 0
+        player.on_ground = False
+        player.moving = False
+        player.under = False
+
+        Weapons.maceU = False
+        Weapons.orbitalStarted = False
+        Weapons.orbital = False
+        Weapons.nuke = False
+        Weapons.tntAnimD = False
+        Weapons.stabActive = False
+        Weapons.tntY = 0
+        Weapons.tntVelocity = 0
+        Weapons.orbitalCounter = 0
+        Weapons.orbitalCycle = 3
+        Weapons.currentWeapon = 'mace'
+        Weapons.wolvesSpawn = False
+        Weapons.wolves.clear()
+
+        lunge = True
+        attack = False
+        lungeCounter = 0
+        stabby = True
+        stabbyCounter = 0
+        maceCounter = 0
+        downwardLunge = True
+        orbital = True
+        stab = True
+        assistance = True
+
+        for i, ai in enumerate(allAi):
+            ai.reset()
+            aiSpawns[i] = False
+        orc_List.clear()
+        AiSpawnAll = False
+        allDead = True
+        waves = False
+        endlessWaves = False
+        waveAmount = 10
+        aiWaves = 0
+        hideAi = False
+        aiHostility = True
+
+        hostility = False
+        system = friendlySystem.System(400, 250, player)
+        systemSpawn = False
+        systemhasappeared = False
+        isFollowing = False
+        following = False
+
+        orcBoss = type(orcBoss)(450, 425, 6000, 150, 150)
+        orcBossSpawn = False
+        orcBossFollowing = False
+        orcBossFight = False
+        orcBossGoOut = False
+
+        kitty = type(kitty)(600, 475, 100000, 2.5, hostility)
+        kittySpawn = False
+        catFollowing = False
+
+        bookDraw = True
+        canGoBack = False
+        cantGoDown = False
+        dontGoDown = False
+        thinkingCounter = 0
+        change = False
+
+        tp = phaseBreak.teleport(400, 250)
+        teleport = False
+        hasTeleported = False
+        tpCounter = 0
+
+        messageIndex = 0
+        currentSection = 'Message1'
+        currentMessage = message1[0]
+        backgroundState = 'School5'
+        dialogue = True
+        movement = False
+        castleMusic = False
+
+        Dead = False
 
     if not hideAi:
         if waves:
