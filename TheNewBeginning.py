@@ -450,16 +450,9 @@ message30 = [
     'System :- he is gone',
     'System :- we should also leave',
     'System :- try to buy enough time',
-    'Kitty :- meow',
-    'NEXT PART COMING SOON'
+    'Kitty :- meow'
 ]
 
-message31 = [
-    'System :- we should catch a ai bot alone',
-    'System :- then interrogate him for the location',
-    'System :- of the hideout',
-    'Next Part Coming Soon'
-]
 
 currentMessage = message1[0]
 while Running:
@@ -765,7 +758,7 @@ while Running:
     if dialogue == True and currentSection == 'Message30':
         currentMessage = message30[messageIndex]
 
-   # print(backgroundState)
+    print(backgroundState)
    # print(player.x, player.y)
    # print(currentSection)
 
@@ -1582,3 +1575,5 @@ while Running:
     screen.blit(text, (20, 20))
     pygame.display.flip()  
     clock.tick(60)
+
+import TheNether

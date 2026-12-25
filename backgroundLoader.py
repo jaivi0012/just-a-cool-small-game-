@@ -53,6 +53,35 @@ class background:
         self.new12 = pygame.image.load('backgroundImg/new12.png').convert()
         self.new13 = pygame.image.load('backgroundImg/new13.png').convert()
         self.new14 = pygame.image.load('backgroundImg/new14.png').convert()
+        self.NewMountain1 = pygame.image.load('backgroundImg/NewMountain1.png').convert()
+        self.NewMountain2 = pygame.image.load('backgroundImg/NewMountain2.png').convert()
+        self.NewMountain3 = pygame.image.load('backgroundImg/NewMountain3.png').convert()
+        self.NewMountain4 = pygame.image.load('backgroundImg/NewMountain4.png').convert()
+        self.NewMountain5 = pygame.image.load('backgroundImg/NewMountain5.png').convert()
+        self.NewMountain6 = pygame.image.load('backgroundImg/NewMountain6.png').convert()
+        self.NewMountain7 = pygame.image.load('backgroundImg/NewMountain7.png').convert()
+        self.NewMountain8 = pygame.image.load('backgroundImg/NewMountain8.png').convert()
+        self.NewMountain9 = pygame.image.load('backgroundImg/NewMountain9.png').convert()
+        self.NewMountain10 = pygame.image.load('backgroundImg/NewMountain10.png').convert()
+        self.NewMountainSide1 = pygame.image.load('backgroundImg/NewMountainSide1.png').convert()
+        self.NewMountainSide2 = pygame.image.load('backgroundImg/NewMountainSide2.png').convert()
+        self.NewMountainSide3 = pygame.image.load('backgroundImg/NewMountainSide3.png').convert()
+        self.NewMountainSide4 = pygame.image.load('backgroundImg/NewMountainSide4.png').convert()
+       # self.newMountainSide5 = pygame.image.load('backgroundImg/NewMountainSide5.png').convert()
+        self.Nether1 = pygame.image.load('backgroundImg/Nether1.png').convert()
+        self.Nether2 = pygame.image.load('backgroundImg/Nether2.png').convert()
+        self.Nether3 = pygame.image.load('backgroundImg/Nether3.png').convert()
+        self.Nether4 = pygame.image.load('backgroundImg/Nether4.png').convert()
+        self.Nether5 = pygame.image.load('backgroundImg/Nether5.png').convert()
+        self.Nether6 = pygame.image.load('backgroundImg/Nether6.png').convert()
+        self.Nether7 = pygame.image.load('backgroundImg/Nether7.png').convert()
+        self.Nether8 = pygame.image.load('backgroundImg/Nether8.png').convert()
+        self.Nether9 = pygame.image.load('backgroundImg/Nether9.png').convert()
+        self.Nether10 = pygame.image.load('backgroundImg/Nether10.png').convert()
+        self.Nether11 = pygame.image.load('backgroundImg/Nether11.png').convert()
+        self.Nether12 = pygame.image.load('backgroundImg/Nether12.png').convert()
+        self.Nether13 = pygame.image.load('backgroundImg/Nether13.png').convert()
+        self.AiCity1 = pygame.image.load('backgroundImg/AiCity1.png').convert()
     def draw(self, screen, currentBackgroundReq):
         currentBack = None
         if currentBackgroundReq == 'back1':
@@ -166,7 +195,63 @@ class background:
             currentBack = self.new13
         if currentBackgroundReq == 'New14':
             currentBack = self.new14
-         
+        if currentBackgroundReq == 'NewMountain1':
+            currentBack = self.NewMountain1
+        if currentBackgroundReq == 'NewMountain2':
+            currentBack = self.NewMountain2
+        if currentBackgroundReq == 'NewMountain3':
+            currentBack = self.NewMountain3
+        if currentBackgroundReq == 'NewMountain4':
+            currentBack = self.NewMountain4
+        if currentBackgroundReq == 'NewMountain5':
+            currentBack = self.NewMountain5
+        if currentBackgroundReq == 'NewMountain6':
+            currentBack = self.NewMountain6
+        if currentBackgroundReq == 'NewMountain7':
+            currentBack = self.NewMountain7
+        if currentBackgroundReq == 'NewMountain8':
+            currentBack = self.NewMountain8
+        if currentBackgroundReq == 'NewMountain9':
+            currentBack = self.NewMountain9
+        if currentBackgroundReq == 'NewMountain10':
+            currentBack = self.NewMountain10
+        if currentBackgroundReq == 'NewMountainSide1':
+            currentBack = self.NewMountainSide1
+        if currentBackgroundReq == 'NewMountainSide2':
+            currentBack = self.NewMountainSide2
+        if currentBackgroundReq == 'NewMountainSide3':
+            currentBack = self.NewMountainSide3
+        if currentBackgroundReq == 'NewMountainSide4':
+            currentBack = self.NewMountainSide4
+        if currentBackgroundReq == 'Nether1':
+            currentBack = self.Nether1
+        if currentBackgroundReq == 'Nether2':
+            currentBack = self.Nether2
+        if currentBackgroundReq == 'Nether3':
+            currentBack = self.Nether3
+        if currentBackgroundReq == 'Nether4':
+            currentBack = self.Nether4
+        if currentBackgroundReq == 'Nether5':
+            currentBack = self.Nether5
+        if currentBackgroundReq == 'Nether6':
+            currentBack = self.Nether6
+        if currentBackgroundReq == 'Nether7':
+            currentBack = self.Nether7
+        if currentBackgroundReq == 'Nether8':
+            currentBack = self.Nether8 
+        if currentBackgroundReq == 'Nether9':
+            currentBack = self.Nether9
+        if currentBackgroundReq == 'Nether10':
+            currentBack = self.Nether10
+        if currentBackgroundReq == 'Nether11':
+            currentBack = self.Nether11
+        if currentBackgroundReq == 'Nether12':
+            currentBack = self.Nether12
+        if currentBackgroundReq == 'Neteher13':
+            currentBack = self.Nether13 
+        if currentBackgroundReq == 'AiCity1':
+            currentBack = self.AiCity1 
+                 
         screen.blit(currentBack, (0, 0))
 
     def collision(self, currentBackgroundReq, player):
