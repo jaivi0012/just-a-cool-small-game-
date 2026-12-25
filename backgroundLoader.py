@@ -430,13 +430,117 @@ class background:
                     player.y_velocity = 0
                     player.is_jumping = False
 
-# i wanna commit
-
             slope_start_x = 300
             slope_end_x = 0 
             start_y = 470    
             end_y = 250
 
+            
+            if slope_end_x <= player.x <= slope_start_x:
+                
+                rise = end_y - start_y
+                run = slope_end_x - slope_start_x  
+                slope_gradient = rise / run
+
+                
+                current_x_offset = player.x - slope_start_x  
+                ground_y = start_y + (slope_gradient * current_x_offset)
+
+                if player.y + 80 >= ground_y: 
+                    player.y = ground_y - 80
+                    player.y_velocity = 0
+                    player.is_jumping = False
+
+        if currentBackgroundReq == 'NewMountain2':
+            slope_start_x = 800
+            slope_end_x = 0     
+            start_y = 480
+            end_y = 570
+
+            
+            if slope_end_x <= player.x <= slope_start_x:
+                
+                rise = end_y - start_y
+                run = slope_end_x - slope_start_x  
+                slope_gradient = rise / run
+
+                
+                current_x_offset = player.x - slope_start_x  
+                ground_y = start_y + (slope_gradient * current_x_offset)
+
+                if player.y + 80 >= ground_y: 
+                    player.y = ground_y - 80
+                    player.y_velocity = 0
+                    player.is_jumping = False
+
+        if currentBackgroundReq == 'NewMountain3':
+            slope_start_x = 800 
+            slope_end_x = 328    
+            start_y = 270
+            end_y = 580 
+
+            
+            if slope_end_x <= player.x <= slope_start_x:
+                
+                rise = end_y - start_y
+                run = slope_end_x - slope_start_x  
+                slope_gradient = rise / run
+
+                
+                current_x_offset = player.x - slope_start_x  
+                ground_y = start_y + (slope_gradient * current_x_offset)
+
+                if player.y + 80 >= ground_y: 
+                    player.y = ground_y - 80
+                    player.y_velocity = 0
+                    player.is_jumping = False
+
+        if currentBackgroundReq == 'NewMountain4':
+            slope_start_x = 800 
+            slope_end_x = 144  
+            start_y = 270
+            end_y = 580 
+            
+            if slope_end_x <= player.x <= slope_start_x:
+                
+                rise = end_y - start_y
+                run = slope_end_x - slope_start_x  
+                slope_gradient = rise / run
+
+                
+                current_x_offset = player.x - slope_start_x  
+                ground_y = start_y + (slope_gradient * current_x_offset)
+
+                if player.y + 80 >= ground_y: 
+                    player.y = ground_y - 80
+                    player.y_velocity = 0
+                    player.is_jumping = False
+
+        if currentBackgroundReq == 'NewMountain5':
+            slope_start_x = 608
+            slope_end_x = 0 
+            start_y = 470
+            end_y = 570
+            
+            if slope_end_x <= player.x <= slope_start_x:
+                
+                rise = end_y - start_y
+                run = slope_end_x - slope_start_x  
+                slope_gradient = rise / run
+
+                
+                current_x_offset = player.x - slope_start_x  
+                ground_y = start_y + (slope_gradient * current_x_offset)
+
+                if player.y + 80 >= ground_y: 
+                    player.y = ground_y - 80
+                    player.y_velocity = 0
+                    player.is_jumping = False
+
+            slope_start_x = 800 
+            slope_end_x = 608 
+            start_y = 520
+            end_y = 470
             
             if slope_end_x <= player.x <= slope_start_x:
                 

@@ -40,7 +40,7 @@ downwardLunge = True
 stab = True
 stabbyCounter = 0
 movement = True
-backgroundState = 'Mountain1'
+backgroundState = 'NewMountain5'
 gameFont = pygame.font.Font(None, 36)
 currentSection = 'Castle1'
 text = None
@@ -79,7 +79,7 @@ while Running:
         
     screen.fill((0, 0, 0))
 
-   # print(player.x, player.y)
+    print(player.x, player.y)
     if stabby == True:
         stabbyCounter += 1
         if stabbyCounter > 25:
@@ -163,4 +163,4 @@ while Running:
         Running = False
     screen.blit(text, (20, 20))
     pygame.display.flip()  
-    clock.tick(60)
+    clock.tick(30)
