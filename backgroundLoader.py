@@ -251,7 +251,7 @@ class background:
             currentBack = self.Nether13 
         if currentBackgroundReq == 'AiCity1':
             currentBack = self.AiCity1 
-                 
+
         screen.blit(currentBack, (0, 0))
 
     def collision(self, currentBackgroundReq, player):
@@ -429,6 +429,8 @@ class background:
                     player.y = ground_y - 80
                     player.y_velocity = 0
                     player.is_jumping = False
+
+# i wanna commit
 
             slope_start_x = 300
             slope_end_x = 0 
