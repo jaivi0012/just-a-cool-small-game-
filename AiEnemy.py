@@ -1,4 +1,5 @@
 import pygame
+import math
 
 class AiEnemy:
     def __init__(self, x, y, width, height, health, speed):
@@ -7,6 +8,7 @@ class AiEnemy:
         self.width = width
         self.height = height
         self.health = health
+        self.boost = 0
         self.speed = speed
         self.orcVelocityX = 0
         self.dogAttackCooldown = 60
@@ -58,6 +60,7 @@ class AiEnemy:
                     if self.AttackCounter > 60:
                         self.hasAttacked = False
                         self.AttackCounter = 0
+
     def smartMove(self, player, hostility):
     
         if hostility == True:
@@ -113,6 +116,28 @@ class AiEnemy:
 
     def healthChange(self, setHealth):
         self.health = setHealth
+
+# i hate this now i will have toadd another character in te map section of the main code to make it move with other characters
+# also mr reviewer i also watching a judelow video so don think that im doin hour inflation im just watching a vid on the side
+
+    def follow(self, player, following):
+        if following == True:
+            distance = math.sqrt((player.x - self.ox) ** 2 + (player.y - self.oy) ** 2)
+            distanceX = player.x - self.ox
+            self.accel = self.speed * (1 - self.friction)
+            if distance > 100:
+                if distanceX > 3:
+                    self.orcVelocityX += self.accel + self.boost
+                if distanceX < -3:
+                    self.orcVelocityX -= self.accel + self.boost
+
+            if distance > 150:
+                self.boost = 0.7
+            if distance <= 100:
+                self.boost = 0
+
+            self.orcVelocityX *= self.friction
+            self.ox += self.orcVelocityX
 
     def reset(self):
         self.ox = self.startX

@@ -1,0 +1,361 @@
+import pygame
+import math
+
+# heil yea lil timmy let go the new leader of the ai bots
+
+class Timmy:
+    def __init__(self, x, y, health):
+        self.ox = x
+        self.oy = y
+        self.health = health
+        self.moving = False
+        self.friction = 0.9
+        self.speed = 3.0
+        self.orcVelocityX = 0
+        self.orcVelocityY = 0
+        self.boost = 0
+        self.accel = 0
+        self.startX = x
+        self.startY = y
+        self.oldX = x
+        self.oldY = y
+
+        self.attackDamage = 100 #nerfed
+        self.ultimateAttack = 400 #nerfed
+        self.cooldownNormal = 30
+        self.cooldownNormalCounter = 0
+        self.cooldownUltimate = 20
+        self.cooldownUltimateCounter = 0
+        self.hasAttacked = False
+        self.canUseUltimate = False
+       # self.whatWasTheAttack = 'Normal'
+
+        self.onGround = True
+        self.whereTfIsHe = 'thePlaceWhereHeWasBefore'
+        self.direction = 'Right'
+
+        self.RawImages = [
+            pygame.image.load('TimmyAnimation/TimmyTheTeen1.png'),
+            pygame.image.load('TimmyAnimation/TimmyTheTeen2.png'),
+            pygame.image.load('TimmyAnimation/TimmyTheTeen3.png'),
+            pygame.image.load('TimmyAnimation/TimmyTheTeen4.png'),
+            pygame.image.load('TimmyAnimation/TimmyTheTeen5.png'),
+            pygame.image.load('TimmyAnimation/TimmyTheTeen6.png')
+        ]
+
+        self.animationIndex = 0
+        self.animationSpeed = 10
+        self.animationCounter = 0
+        self.takeAPause = False
+        self.moving = False
+
+        self.goNear = False
+        self.runAway = False
+        self.maintainDistance = False
+        self.standStill = True
+        self.isStill = False
+        
+        self.boostTimer = 0
+        self.StillCounter = 0
+        self.left_wall = 0
+        self.right_wall = 800    
+        self.wall_margin = 150   
+        self.boost_speed = 6
+        self.boost_duration = 12
+
+        self.height = 150
+        self.width = 75
+
+        self.playerGoinUp = False
+        self.playerCominDown = False
+        self.playerOnGround = False
+        self.playerDirectlyAbove = False
+        self.whatToDo = 'Track'
+        self.playerDirection = 'Left'
+        self.hasTracked = False
+        self.hasActed = False
+        self.playerOldX = 0
+        self.DistanceInBetween = 0
+        self.playerOldY = 0
+
+        self.Scaled = []
+        self.Flipped = []
+        self.choosenOne = self.Scaled
+        self.bigBoi = None
+        self.spinEmUp = None
+        self.accel = self.speed * (1 - self.friction)
+        self.ground = 570 # the bottom side on this number is ground
+
+        self.orcRect = pygame.Rect(self.ox, self.oy, self.width, self.height)
+
+       # for i in len(self.RawImages):
+       # this is what i came up with but after a not so thorough reserch ive came to find out that
+       # im supposed to use range(len(self.RawImages)) 
+        for i in range(len(self.RawImages)):
+            self.bigBoi = pygame.transform.scale(self.RawImages[i], (self.width, self.height))
+            self.Scaled.append(self.bigBoi)
+        
+        for i in range(len(self.Scaled)):
+            self.spinEmUp = pygame.transform.flip(self.Scaled[i], True, False)
+            self.Flipped.append(self.spinEmUp)
+       # i think i should stop using such absurd variable names
+
+        self.dra = self.choosenOne[1]
+       # some bugs fixed now lets add more shyt
+       # i just forgot what i was gonna do gotta figure it out again
+       # i think i was working on the attacking portion
+    def move(self, targetX, targetY):
+
+        if targetX > self.ox:
+            self.orcVelocityX += self.accel
+        if targetX < self.ox:
+            self.orcVelocityX -= self.accel
+
+        self.orcVelocityX *= self.friction
+       # holy shi my spotify throwin banger after banger
+       # maybe try Art of Guitar  
+
+    def keepTrackOfPlayer(self, player):
+        self.DistanceInBetween = player.x - self.ox
+
+        if self.hasTracked == True and self.whatToDo == 'Track':
+            self.whatToDo = 'Decide'
+            self.hasTracked = False
+        if self.hasActed == True and self.whatToDo == 'Decide':
+            self.whatToDo = 'Track'
+            self.hasActed = False
+
+        if self.whatToDo == 'Track':
+            self.playerOldX = player.x
+            self.playerOldY = player.y
+            self.hasTracked = True
+
+        if self.whatToDo == 'Decide':
+            if self.playerOldX > player.x:
+                self.playerDirection = 'Left'
+            if self.playerOldX < player.x:
+                self.playerDirection = 'Right'
+
+            if self.playerOldY > player.y:
+                self.playerCominDown = False
+                self.playerGoinUp = True
+                self.playerOnGround = False
+            if self.playerOldY < player.y:
+                self.playerCominDown = True
+                self.playerGoinUp = False
+                self.playerOnGround = False
+            if self.playerOldY == player.y:
+                self.playerCominDown = False
+                self.playerGoinUp = False
+                self.playerOnGround = True
+                self.playerDirectlyAbove = False
+
+            if self.playerOnGround == False and (self.playerCominDown == True or self.playerGoinUp == True):
+                if -75 <= self.DistanceInBetween <= 75:
+                    self.playerDirectlyAbove = True
+            self.hasActed = True
+
+# music im hearin rn be like
+
+#..::::::-=-====+++=+++++==+=====+++****++****++************++*******%=-:..:=*+++++*********#***++++=
+#:::::--==+*****##%##%@@@####***####%%%%%%%#%###%%#%%%###############@++=:.::=@##################**++
+#::----=+++***###%%@##%@%%%%@@@%%@@#*+++++#@%%###%%%@@%%%%%%%%@*+=-:-++++=:::-+@%%%%%%#####%%%%****+=
+#:--===++*##*#@@@@@@%#@@@%%%@@@@@@*++==-=*++%%##%%%%@@@@@@%%%%@%**+=:::===-::::#@%%%%%%%%%%%%%##***++
+#-===+*++***##%@@%@@%%@@%%%@@@@@%******+=-++*%####%%@@@@@@@%%###+==--::::==:::-*@%%%%%%%%%%%####****+
+#-=====+++*###%@@@@@@@@@@@@@@@@@#*%@@%%%*==+=*%###%@@@@@%*=----:=-::---::::::.:+@%%%%%@@@@%%#####****
+#-=+++++**####%@@@@@@@@@@@@@@@@@@@@@@@%###+**=+%%%@@#*+=========--:....::::::::=#%@@@@@@@@@@%%%#*****
+#-+++++++*###@@@@%%@@@@@@@@@@@@%%@@@@@@%###*#+-=*#+===========----:.......:::::::-=*#@@@@@@%%%%#*****
+#-+++++++**###%%@@@@@@@@@@@@@@@@@@@@@@@@%#*#%#=-------==+++++=-:.  ...... ..:::::..:-=#@@@@@@%%%####*
+#-==++****###%%@@@@@@@@@@@%%%@@#%@@@@@@@@%#*%@*==----=+*%##*+====---:.      .::::...::-+%@@@@@%@@%##*
+#-+++*****###%%%@@@@%%%@%%#%%@@@%@@@@@%@@@@%%@#*=--==+#%%#*+++====----::.   .::::...::-+*%@@%@@%%@@%#
+#-=++*****######%@%%@###%%##%@@@%%%%%%@@@@@@%@%*+==+++*****++===-:--===::::::--:::::::::=*%@@@@@@@%%#
+#=++++*###**###%@@@%####**##%@@%#%%@@@@@@@@@%%@%****++**++++===-=%@@@@@%#=:::::::....   .=+%@@@@@@%%#
+#=***+++++*###%@@@@##**###*#%@@@**#@@@%@@@@@@@@@##**++=======--#%-..:@@@%#+:.... .     ...:+@@@@@@%%%
+#-=======+***######*#%%%%###%%@@%**#@@%@@@##%@@@%#*++=======--+@=#- .#@@@%#-:---+#*+-:....:-#@@@@%%##
+#---+*=======++******##%%%%%@@@@@%#+#%@@@@%*+%%##*++==---=----#@%::=*@@@@%%**@+  -%#+=:.:-==*@@@@@###
+#::---==-==-===++++**##%%%##%%%@@@%*+#@%##+=+%#*+++==----=----*@@@@@@@@@@%#++-:.:=%%*+=::::-+@@@@%###
+#::::----=====+++++****#####%%%@@@@#*++*##+==#*+======--=--==+*+*%@@@@@@%*=-%@%#%@@%#+=.::::=%@@@@%%#
+#-===---+**=-==+++++*#%#####%%%@@@@@%*+++#%##+======--------------=*#%###%%*+%@@@%%#*+-..:::+%@@@%%%#
+#:==-----==---====+++****###%%%%@@@@@@#***+==---====---::---:..:=+*##@@@@@%#+==+**++=-...::=+%@@@%%%#
+#::---==-::-----==+*******##%%%%%@@@@@@@%*+=::.:=------:----:::-.-*%%@@@@%%%*+=:.::::::...:-+%@@%%%#*
+#::------:------==+####**##%%%%%%%%%%@@@@@%+-::------------:::-=. ..=#%@@%%%#*==:....::::--=*%%%####*
+#.:::::::-----=====++****####%%%%##%%%@@@@@#=----::---:::---:::=:    ..-+*%%%#=+=:....::---+%%####**#
+#.......:::-=-======++*****###%%%%##%%%%%%@@*=-::::::::::::--+*++:........:-====::..::::==+#%#***++++
+#...::::::::----:--==+++++*###%%####%%%%%%%%%*+=--::::::::=++***++-:::....-::---::::::--=*%%#**+++===
+# ......:::::--:-----===+++*##########%%%%%%%@%*+=--::::===+++**+++=--:::-:::------===+*#%##**+*++===
+# ......:::::::-----===++++**#*###%%%%%%%%%%@@@@%#*+---========++==+**++=::------===+*%@@%%##**##+===
+# .......:::::-----==++******######%%%%%%%@@@@@@@@%*+=====-=-------------------==+*#%@@@@@@%####**++=
+# ........:::-----===+++*****###%%%%%@@@@@@@@@@@@@@@%*+==---------:::-:::::----+*%@@@@@@@@@@@%%##***+
+# .......::::----==+++++*****###%%%%%%%%%%%%###****+++=-------:::::::::::::::---=+***#%%%%@@@@@%%%#**
+#........:::::--=======++++*****###%%#***++++===++===------==:::...........:::----==++++*****##*****+
+
+# squint ur eyes to see 
+# hope i dont get banned for this
+# if ths violates some rule then warn me ill take it down
+# dont ban me plzz
+
+    def trigger_boost(self, player):
+        near_left = self.ox <= self.left_wall + self.wall_margin
+        near_right = (self.ox + self.width) >= self.right_wall - self.wall_margin
+
+        if near_left:
+         
+            self.boost = self.boost_speed
+        elif near_right:
+           
+            self.boost = -self.boost_speed
+        else:
+            
+            direction_sign = 1 if player.x >= self.ox else -1
+            self.boost = direction_sign * self.boost_speed
+
+        self.boostTimer = self.boost_duration
+
+    def usingBrainToMoveCuzHeHasAFukinMace(self, player):
+    # im boutta make Timmy a masterbaiter he will bait player then go and attack player if they miss
+        if self.playerDirectlyAbove == True:
+            if self.playerGoinUp == True:
+                self.runAway = True
+                self.goNear = False
+                self.maintainDistance = False
+                self.standStill = False
+
+            if self.playerCominDown == True:
+                self.runAway = False
+                self.goNear = False
+                self.maintainDistance = True
+                self.standStill = False
+
+            if self.canUseUltimate == True and self.playerCominDown == True:
+                if self.isStill == False:
+                    self.runAway = False
+                    self.goNear = False
+                    self.maintainDistance = False
+                    self.standStill = True
+                    self.isStill = True
+
+                if self.isStill == True:
+                    self.StillCounter += 1
+
+                    if self.StillCounter > 20:
+                        self.StillCounter = 0
+                        self.isStill = False
+                        self.runAway = False
+                        self.goNear = True
+                        self.maintainDistance = False
+                        self.standStill = False
+                        self.trigger_boost(player)
+
+        if self.playerOnGround == True:
+            self.runAway = False
+            self.goNear = True
+            self.maintainDistance = False
+            self.standStill = False
+
+        if self.runAway == True:
+            if self.DistanceInBetween > 0:
+                self.orcVelocityX -= self.accel
+            if self.DistanveInBetween < 0:
+                self.orcVelocityX += self.accel
+
+# this is incomplete and a lil too basic ill go sleep for now its 2:30 and i got 30 mins less than my goal so its not too bad
+# next time ill make it so if while runningAway or maintianing distance if Timmy runs into a wall it will switch directions and go the other way to avoid getting trapped in a corner
+# this is untested ill test it next time as well
+
+        if self.goNear == True:
+            if player.x > self.ox:
+                self.orcVelocityX += self.accel
+            if player.x < self.ox:
+                self.orcVelocityX -= self.accel
+
+        if self.maintainDistance == True:
+            pass
+
+    def rushInAndAttack(self, player):
+        self.move(player.x, player.y)
+       # just discovered that i can call functions inside other functions 
+       # my phone died it took my music with it i dont wanna work now :(
+       # ITS BACK UPP HELL YEAA 2 hours to go before i can sleep its 12:38 in the night rn
+        if not self.canUseUltimate:
+            self.cooldownUltimateCounter += 1
+            if self.cooldownUltimateCounter >= self.cooldownUltimate:
+                self.canUseUltimate = True
+
+        if self.hasAttacked:
+            self.cooldownNormalCounter += 1
+            if self.cooldownNormalCounter >= self.cooldownNormal:
+                self.cooldownNormalCounter = 0
+                self.hasAttacked = False
+
+        if self.orcRect.colliderect(player.playerRect) and not self.hasAttacked:
+            if self.canUseUltimate:
+                player.health -= self.ultimateAttack
+                self.cooldownUltimateCounter = 0
+                self.canUseUltimate = False
+            else:
+                player.health -= self.attackDamage
+
+            self.cooldownNormalCounter = 0
+            self.hasAttacked = True
+
+
+    def update(self):
+        self.oldX = self.ox
+        self.oldY = self.oy
+
+        self.ox += self.orcVelocityX + self.boost
+        self.oy += self.orcVelocityY
+
+        max_x = self.right_wall - self.width
+        if self.ox < self.left_wall:
+            self.ox = self.left_wall
+            self.orcVelocityX = 0
+            if self.boost < 0:
+                self.boost = 0
+                self.boostTimer = 0
+        elif self.ox > max_x:
+            self.ox = max_x
+            self.orcVelocityX = 0
+            if self.boost > 0:
+                self.boost = 0
+                self.boostTimer = 0
+
+        if self.oldX > self.ox:
+            self.direction = 'Left'
+            self.moving = True
+            self.choosenOne = self.Flipped
+        if self.oldX < self.ox:
+            self.direction = 'Right'
+            self.moving = True
+            self.choosenOne = self.Scaled
+        if self.oldX == self.ox:
+            self.moving = False
+
+        if self.oldY == self.oy:
+            self.whereTfIsHe = 'thePlaceWhereHeWasBefore'
+        if self.oldY > self.oy:
+            self.whereTfIsHe = 'aboveYou'
+        if self.oldY < self.oy:
+            self.whereTfIsHe = 'belowYou'
+
+        if self.boostTimer > 0:
+            self.boostTimer -= 1
+            self.boost *= 0.85
+        else:
+            self.boost = 0
+
+        self.orcRect.topleft = (self.ox, self.oy)
+
+        if self.moving:
+            if not self.takeAPause:
+                self.animationIndex = (self.animationIndex + 1) % len(self.choosenOne)
+                self.dra = self.choosenOne[self.animationIndex]
+                self.takeAPause = True
+            else:
+                self.animationCounter += 1
+                if self.animationCounter > self.animationSpeed:
+                    self.animationCounter = 0
+                    self.takeAPause = False
+    def draw(self, screen):
+        screen.blit(self.dra, (self.ox, self.oy))
+        pygame.draw.rect(screen, (0, 255, 0), self.orcRect, 2)

@@ -163,4 +163,4 @@ while Running:
         Running = False
     screen.blit(text, (20, 20))
     pygame.display.flip()  
-    clock.tick(30)
+    clock.tick(60)
