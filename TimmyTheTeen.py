@@ -255,7 +255,7 @@ class Timmy:
         if self.runAway == True:
             if self.DistanceInBetween > 0:
                 self.orcVelocityX -= self.accel
-            if self.DistanveInBetween < 0:
+            if self.DistanceInBetween < 0:
                 self.orcVelocityX += self.accel
 
 # this is incomplete and a lil too basic ill go sleep for now its 2:30 and i got 30 mins less than my goal so its not too bad
@@ -268,8 +268,17 @@ class Timmy:
             if player.x < self.ox:
                 self.orcVelocityX -= self.accel
 
+
         if self.maintainDistance == True:
+            if self.DistanceInBetween > 0:
+                pass
+
+
+
+        if self.standStill == True:
             pass
+
+        self.orcVelocityX *= self.friction
 
     def rushInAndAttack(self, player):
         self.move(player.x, player.y)
