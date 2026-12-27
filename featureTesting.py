@@ -13,6 +13,13 @@ import backgroundLoader
 import orcBoss
 import evilCat
 import friendlySystem
+import TimmyTheTeen
+
+# oh man just tested Timmy he doesnt stand a chance Timmy is about to get bullied by the player
+
+# holy shit i made timmy too powerful
+
+# i think timmy will bully the player now and he isnt even finished yet
 
 pygame.init()
 pygame.mixer.init(frequency=22050, size=-16, channels=2, buffer=512)
@@ -25,10 +32,12 @@ player = playerLogic.Player(0, 500)
 system = friendlySystem.System(400, 600, player)
 kitty = evilCat.evilCat(600, 475, 100000, 2.5, True)  
 Weapons = weapons.Weapons(player)
+Timmy = TimmyTheTeen.Timmy(500, 375, 999999999)
 kittySpawn = True
+TimmySpawn = True
 Running = True
 stabby = False
-orc_List = [kitty]
+orc_List = [Timmy]
 Dead = False
 lunge = True
 attack = False
@@ -148,6 +157,12 @@ while Running:
     player.playerDisplay(screen)
     Weapons.draw(screen, player)
 
+    if TimmySpawn == True:
+        Timmy.keepTrackOfPlayer(player)
+        Timmy.usingBrainToMoveCuzHeHasAFukinMace(player)
+        Timmy.rushInAndAttack(player)
+        Timmy.update()
+        Timmy.draw(screen)
     if kittySpawn == True:
            # kitty.smartMove(player)
             kitty.follow(True, player)
