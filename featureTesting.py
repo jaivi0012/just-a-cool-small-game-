@@ -163,6 +163,7 @@ while Running:
         Timmy.rushInAndAttack(player)
         Timmy.update()
         Timmy.draw(screen)
+        
     if kittySpawn == True:
            # kitty.smartMove(player)
             kitty.follow(True, player)

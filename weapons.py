@@ -258,10 +258,29 @@ class Weapons:
                     orc.health -= self.stabDamage + 200
                     break
     
+    def palm_strike(self, enemies, player):
+        px, py = player.playerRect.center
+        direction = getattr(player, "Direction", "Right")
+        push = 40 if direction == "Right" else -40
+
+        for enemy in enemies:
+            if enemy.health <= 0:
+                continue
+            ex, ey = enemy.orcRect.center
+            if math.hypot(ex - px, ey - py) <= 140:
+                enemy.health -= 350
+                enemy.orcVelocityX += push
+                if type(enemy).__name__ == "Timmy":
+                    enemy.orcVelocityY -= 30
+
+        self.hit_sfx.play()
+
+       # ill test this later 
+
     def downwardLunge(self, player):
         self.currentWeapon = 'spear'
         player.y_velocity += 20
-        self.lungeSfx.play
+        self.lungeSfx.play()
 
     
     def draw(self, screen, player):

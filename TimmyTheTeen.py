@@ -14,6 +14,8 @@ class Timmy:
         self.speed = 8
         self.orcVelocityX = 0
         self.orcVelocityY = 0
+        self.height = 250
+        self.width = 250
         self.boost = 0
         self.accel = 0
         self.startX = x
@@ -48,6 +50,27 @@ class Timmy:
             pygame.image.load('swordSprites/sword_run_0024.png').convert_alpha()
         ]
 
+        self.normalAttackRawImg = [
+            pygame.image.load('swordSprites/sword_air_attack_0062.png').convert_alpha(),
+            pygame.image.load('swordSprites/sword_air_attack_0063.png').convert_alpha(),
+            pygame.image.load('swordSprites/sword_air_attack_0064.png').convert_alpha()
+        ]
+        self.atak = []
+        self.normalAttackScaled = []
+        self.normalAttackFlipped = []
+
+        for i in range(len(self.normalAttackRawImg)):
+            self.atak = pygame.transform.scale(self.normalAttackRawImg[i], (self.width, self.height))
+            self.normalAttackScaled.append(self.atak)
+
+        for i in range(len(self.normalAttackScaled)):
+            self.atak = pygame.transform.flip(self.normalAttackScaled[i], True, False)
+            self.normalAttackFlipped.append(self.atak)
+        
+        self.normalAnimationIndex = 0
+        self.normalAnimationSpeed = 7
+        self.normalAnimationCounter = 0
+
         self.animationIndex = 0
         self.animationSpeed = 4
         self.animationCounter = 0
@@ -69,8 +92,6 @@ class Timmy:
         self.boost_speed = 15
         self.boost_duration = 12
         self.buff = 15
-        self.height = 250
-        self.width = 250
 
         self.playerGoinUp = False
         self.playerCominDown = False
@@ -84,6 +105,7 @@ class Timmy:
         self.DistanceInBetween = 0
         self.playerOldY = 0
         self.DownDiff = 0
+        self.isAttacking = False
 
         self.Scaled = []
         self.Flipped = []
@@ -97,7 +119,7 @@ class Timmy:
         self.hasgoneDown = False
         self.applygravity = False
 
-        self.orcRect = pygame.Rect(self.ox, self.oy + 20, self.width - 160, self.height - 160)
+        self.orcRect = pygame.Rect(0, 0, self.width - 160, self.height - 160)
 
        # for i in len(self.RawImages):
        # this is what i came up with but after a not so thorough reserch ive came to find out that
@@ -111,10 +133,37 @@ class Timmy:
             self.Flipped.append(self.spinEmUp)
        # i think i should stop using such absurd variable names
 
-        self.dra = self.choosenOne[1]
+        self.dra = self.choosenOne[0]
        # some bugs fixed now lets add more shyt
        # i just forgot what i was gonna do gotta figure it out again
        # i think i was working on the attacking portion
+
+    def attackAnim(self):
+        if not self.isAttacking:
+            return
+
+        frames = (
+            self.normalAttackScaled
+            if self.direction == 'Right'
+            else self.normalAttackFlipped
+        )
+
+        self.dra = frames[self.normalAnimationIndex]
+        self.normalAnimationCounter += 1
+
+        if self.normalAnimationCounter >= self.normalAnimationSpeed:
+            self.normalAnimationCounter = 0
+            self.normalAnimationIndex += 1
+
+            if self.normalAnimationIndex >= len(frames):
+                self.normalAnimationIndex = 0
+                self.isAttacking = False
+                self.choosenOne = (
+                    self.Flipped if self.direction == 'Left' else self.Scaled
+                )
+                self.dra = self.choosenOne[self.animationIndex]
+
+
     def move(self, targetX, targetY):
 
         if targetX > self.ox:
@@ -123,12 +172,11 @@ class Timmy:
             self.orcVelocityX -= self.accel
 
         self.orcVelocityX *= self.friction
-       # holy shi my spotify throwin banger after banger
-       # maybe try Art of Guitar  
+    # holy shi my spotify throwin banger after banger
+    # maybe try Art of Guitar  
 
     def keepTrackOfPlayer(self, player):
-
-        self.DistanceInBetween = player.x - self.ox
+        self.DistanceInBetween = player.playerRect.centerx - self.orcRect.centerx
 
         if self.hasTracked == True and self.whatToDo == 'Track':
             self.whatToDo = 'Decide'
@@ -138,15 +186,10 @@ class Timmy:
             self.hasActed = False
 
         if self.whatToDo == 'Track':
+            self.DownDiff = player.y - self.playerOldY
             self.playerOldX = player.x
             self.playerOldY = player.y
             self.hasTracked = True
-            self.DownDiff = player.y - self.playerOldY
-
-            # i have no idea what this is supposed to be during normal descent vs when pressing E
-            # gimme asec lemme 
-            # calculate
-            # got it
 
         if self.whatToDo == 'Decide':
             if self.playerOldX > player.x:
@@ -172,13 +215,10 @@ class Timmy:
                 if -75 <= self.DistanceInBetween <= 75:
                     self.playerDirectlyAbove = True
 
- # holy shit im getting new ideas about timy with this banger music
- # timmy boutta be peak and powerfull asf 
-
             if self.health < self.FullpowerTrigger:
                 if self.isOnFullpower == False:
                     self.buff = 20
-                    self.height = 151 # bro grew 1 pixel
+                    self.height = 250
                     self.attackDamage = 60
                     self.ultimateAttack = 250
                     self.cooldownNormal = 25
@@ -236,7 +276,7 @@ class Timmy:
         elif near_right:        # agility mufka
             self.boost = -self.boost_speed - self.buff # buffed
         else:     
-            direction_sign = 1 if player.x >= self.ox else -1
+            direction_sign = 1 if self.DistanceInBetween >= 0 else -1
             self.boost = direction_sign * self.boost_speed
 
         self.boostTimer = self.boost_duration
@@ -263,7 +303,7 @@ class Timmy:
                     # aw hell naw timmy scrap ur baiting get the fuck out oot of the player range
                     self.runAway = True
                     self.goNear = False
-                    self.maintainDistance = True
+                    self.maintainDistance = False
                     self.standStill = False
                     self.trigger_boost(player)
 
@@ -324,10 +364,12 @@ class Timmy:
 # this is untested ill test it next time as well
 
         if self.goNear == True:
-            if player.x > self.ox:
+            if self.DistanceInBetween > 30:
                 self.orcVelocityX += self.accel
-            if player.x < self.ox:
+            elif self.DistanceInBetween < -30:
                 self.orcVelocityX -= self.accel
+            else:
+                self.orcVelocityX *= 0.5 
 
 
         if self.maintainDistance == True:
@@ -366,6 +408,7 @@ class Timmy:
         if not self.canUseUltimate:
             self.cooldownUltimateCounter += 1
             if self.cooldownUltimateCounter >= self.cooldownUltimate:
+                self.cooldownUltimateCounter = 0
                 self.canUseUltimate = True
 
         if self.hasAttacked:
@@ -375,6 +418,10 @@ class Timmy:
                 self.hasAttacked = False
 
         if self.orcRect.colliderect(player.playerRect) and not self.hasAttacked:
+            self.isAttacking = True
+            self.normalAnimationIndex = 0
+            self.normalAnimationCounter = 0
+
             if self.canUseUltimate:
                 player.health -= self.ultimateAttack
                 self.cooldownUltimateCounter = 0
@@ -385,7 +432,6 @@ class Timmy:
             self.cooldownNormalCounter = 0
             self.hasAttacked = True
 
-
     def update(self):
         self.oldX = self.ox
         self.oldY = self.oy
@@ -393,9 +439,11 @@ class Timmy:
         self.ox += self.orcVelocityX + self.boost
         self.oy += self.orcVelocityY
 
-        max_x = self.right_wall - self.width
-        if self.ox < self.left_wall:
-            self.ox = self.left_wall
+        min_x = -80
+        max_x = self.right_wall - self.width + 80
+
+        if self.ox < min_x:
+            self.ox = min_x
             self.orcVelocityX = 0
             if self.boost < 0:
                 self.boost = 0
@@ -431,9 +479,11 @@ class Timmy:
         else:
             self.boost = 0
 
-        self.orcRect.center = (self.ox + (self.width / 2), self.oy + (self.height / 2) + 20)
-
-        if self.moving:
+        self.orcRect.center = (self.ox + self.width / 2, self.oy + self.height / 2 + 20)
+        
+        if self.isAttacking:
+            self.attackAnim()
+        elif self.moving:
             if not self.takeAPause:
                 self.animationIndex = (self.animationIndex + 1) % len(self.choosenOne)
                 self.dra = self.choosenOne[self.animationIndex]
@@ -443,7 +493,6 @@ class Timmy:
                 if self.animationCounter > self.animationSpeed:
                     self.animationCounter = 0
                     self.takeAPause = False
-
 #    def enteranceAnimation(self, screen):
  #       if self.isUpNow == False:
   #          self.oy = -100
