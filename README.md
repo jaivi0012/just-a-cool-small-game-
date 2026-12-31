@@ -9,7 +9,9 @@ attack with orbital strike cannon S
 lunge A
 stabshot W
 to change to next line in the dialogue press leftCTRL
-mace Windburst only works if player if falling on the exact location of the enemy if player is on the ground player can hit the orcs to knock them back but it wouldnt do much damage  
+mace Windburst only works if player if falling on the exact location of the enemy if player is on the ground player can hit the orcs to knock them back but it wouldnt do much damage 
+
+in the week 10 ship the cat and the aiFollowing being underground in the mountain area is normal 
 
 
 the orcs are corrosive and do damage very quickly and will drain your helth fast if the player touches them so avoid touching the orcs 
