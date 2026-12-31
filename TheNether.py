@@ -90,7 +90,7 @@ timmySpawn = False
 timmyHasBeenSpawned = False
 timmyIsOnTheList = False
 timmyMove = False
-Timmy = TimmyTheTeen.Timmy(200, 375, 120000)
+Timmy = TimmyTheTeen.Timmy(200, 375, 1200000000) # health increse for timmmy as i was able to beat him in my testig i dont want that so heakth increse 
 
 playMusic = False
 itsStillGoinOn = False
@@ -244,17 +244,17 @@ message10 = [
     'AiBot :- Ta--mmy no no',
     'AiBot :- Timmy?',
     'AiBOt :- yea its Timmy his name is Timmy',
-    'System :- what the Actual Fuck is going on',
-    'System :- how The Fuck is He Here',
+    'System :- what the Actual F*ck is going on',
+    'System :- how The Fu*k is He Here',
     'System :- i swear to god',
-    'System :- every fucking day i have to deal w shit like this',
+    'System :- every fuc*ing day i have to deal w s*it like this',
     'System :- player is cooked like',
     'System :- even i might struggle to save him',
     'System :- Timmy is a entity that is very powerful',
     'System :- almost as powerful as me',
     'System :- u gonna need all the protection u can get',
-    'System :- imma increse ur health to 10000',
-    'System :- and give u armour with 10000 durability',
+    'System :- imma increse ur health to 10,000',
+    'System :- and give u armour with 10,000 durability',
     'System :- if anything goes wrong run like anywhere.',
     'System :- any Other place will be',
     'System :- safer than staying near timmy ',
@@ -263,7 +263,9 @@ message10 = [
     'System :- he is known as the MasterBaiter',
     'System :- he baits and then attacks when u make a mistake',
     'System :- your wolves also dont work inside the nether so',
-    'System :- good luck may god be with u now enter the portal'
+    'System :- good luck may god be with u now enter the portal',
+    'Developr :- go to porta and press G',
+    'Develiper :- if that doesnt work then jump and press G in air'
 ]
 
 message11 = [
@@ -384,7 +386,9 @@ message18 = [
     'System :- fight and die i see great potential in you',
     'System :- ill heal u up and then we will run ',
     'System :- make sure to run left',
-    'Developer :- run Left runnin right may break the game'
+    'Developer :- run Left runnin right may break the game',
+    'Developer :- timmy notmovin is expected i will fix it later',
+    'Developer :- just move Left'
 ]
 
 message19 = [
@@ -540,7 +544,11 @@ while Running:
                    # bgChange = False
                     iWannaDecide = True
                     player.health = 10000
+                    pygame.mixer.music.load('Sounds/OblivionFire.mp3') 
+                    pygame.mixer.music.set_volume(0.8)       
+                    pygame.mixer.music.play(-1) 
                     armourDurability = 10000
+                    timmyMove = True
                     currentSection = 'Message18'
 
                 if currentSection == 'Message18' and messageIndex > len(message18) -1:
@@ -1533,6 +1541,8 @@ while Running:
                 # its still got bugs but after a entire night of looking at this i cant ill do the rest of the time in lapse making assets
 
         if backgroundState == 'AiCity1':
+            if currentSection == 'Message19' and dialogue == False:
+                dialogue = True
             if player.x < 0:
                 player.x = 0
             if player.x > 750:
@@ -1572,6 +1582,11 @@ while Running:
             Weapons.maceU = False
             maceCounter = 0
 
+    if currentSection == 'Message18' and dialogue == True:
+        timmyMove = False
+
+    if backgroundState != 'Nether12':
+        timmySpawn = False
     
     key = pygame.key.get_pressed()
     text = gameFont.render(f"Health: {player.health}", True, (255, 255, 255))
@@ -1670,7 +1685,7 @@ while Running:
         # i swear to god my mind is like turning off automatically how tf am i missing such obvius logic bugs
         # its 3:07 in the morning i got 5Hr and 28 mins done my goal is 10 hr before 10 in the morning
         pygame.mixer.music.load('Sounds/playingWithFire.mp3') 
-        pygame.mixer.music.set_volume(0.5)       
+        pygame.mixer.music.set_volume(0.8)       
         pygame.mixer.music.play(-1) 
         musicHasBeenPlayed = True
 

@@ -25,8 +25,8 @@ class Timmy:
         self.FullpowerTrigger = self.health / 2
         self.isOnFullpower = False
 
-        self.attackDamage = 50 #nerfed #nerfed again # nerf no 3
-        self.ultimateAttack = 200 #nerfed #nerfed again # nerf no 3
+        self.attackDamage = 70 #nerfed #nerfed again # nerf no 3
+        self.ultimateAttack = 300 #nerfed #nerfed again # nerf no 3
         self.cooldownNormal = 30
         self.cooldownNormalCounter = 0
         self.cooldownUltimate = 50 # nerfed
