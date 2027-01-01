@@ -78,6 +78,8 @@ class Player:
             self.under = True
         elif self.x > 620 and self.x < 800 and self.y >= 500 and backgroundState == 'New11':
             self.under = True
+        elif self.x > 40 and self.x < 144 and self.y >= 500 and backgroundState == 'AiCity8':
+            self.under = True
         else:
             self.under = False
             

@@ -49,7 +49,7 @@ downwardLunge = True
 stab = True
 stabbyCounter = 0
 movement = True
-backgroundState = 'AiCity1'
+backgroundState = 'AiCityCave3'
 gameFont = pygame.font.Font(None, 36)
 currentSection = 'Castle1'
 text = None
@@ -59,6 +59,7 @@ castleMusic = False
 while Running:
     events = None
     for event in pygame.event.get():
+        print(event)
         if event.type == pygame.QUIT:
             Running = False
         if event.type == pygame.KEYDOWN:
@@ -84,11 +85,18 @@ while Running:
                 if event.key == pygame.K_p and kitty.petting == False:
                     if player.playerRect.colliderect(kitty.petRect):
                         kitty.pet()
-                        print('Pettingggg')
+                       # print('Pettingggg')
+
+                if event.key == pygame.K_m:
+                    backgroundState = input('enter a Valid Background name :- ')
+
+               # print(event.key)
         
     screen.fill((0, 0, 0))
 
-    print(player.x, player.y)
+  #  print(event.key)
+
+   # print(player.x, player.y)
     if stabby == True:
         stabbyCounter += 1
         if stabbyCounter > 25:
@@ -108,6 +116,8 @@ while Running:
     text = gameFont.render(f"Health: {player.health}", True, (255, 255, 255))
 
     backgroundDraw = bg.draw(screen, backgroundState)
+
+   # print(backgroundState)
 
     if movement == True:
         player.move(key, backgroundState)
@@ -144,6 +154,8 @@ while Running:
     system.follow(True)
     system.update()
     system.draw(screen)
+
+   # print(key)
 
     player.playerUpdate()
     if movement == True:
